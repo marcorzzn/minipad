@@ -67,6 +67,7 @@ function createDisk(initial = {}) {
 /** CodeMirror minimo: testo, cronologia e origine delle modifiche. */
 class FakeCodeMirror {
   constructor(text) { this.text = text; this.handlers = {}; this.done = []; }
+  addKeyMap(map) { this.keys = { ...this.keys, ...map }; }
   on(ev, fn) { (this.handlers[ev] = this.handlers[ev] || []).push(fn); }
   set(text, origin) {
     if (text === this.text) return;

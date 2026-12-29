@@ -60,6 +60,9 @@ window.MiniPadPreview = (function () {
             return `<pre class="mermaid">${escapeHtml(text)}</pre>\n`;
           }
           return false;
+        },
+        heading(token) {
+          return `<h${token.depth} data-slug="${escapeHtml(slugOf(token.text))}">${this.parser.parseInline(token.tokens)}</h${token.depth}>\n`;
         }
       }
     });
@@ -73,6 +76,85 @@ window.MiniPadPreview = (function () {
         htmlLabels: false
       });
     }
+  }
+
+  /* =====================================================================
+     TITOLI E COLLEGAMENTI INTERNI (#titolo)
+     ===================================================================== */
+  function slugOf(text) {
+    return String(text || '')
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/<\/?[a-zA-Z][^>]*>/g, '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '')
+      .trim()
+      .replace(/\s+/g, '-') || 'titolo';
+  }
+
+  /** Due titoli uguali: il secondo diventa "titolo-1". */
+  function uniqueSlug(slug, used) {
+    let name = slug;
+    for (let n = 1; used.has(name); n++) name = slug + '-' + n;
+    used.add(name);
+    return name;
+  }
+
+  /** I titoli "# ..." della nota, fuori dal codice: { line, level, text, base, slug }. */
+  function headings(markdown) {
+    const used = new Set();
+    const out = [];
+    let line = 0;
+    MiniPadSmartPaste.splitFenced(String(markdown || '').replace(/\r\n?/g, '\n')).forEach(seg => {
+      const lines = seg.value.split('\n');
+      if (seg.type !== 'code') lines.forEach((l, i) => {
+        const m = l.length < LONG_LINE && l.match(/^ {0,3}(#{1,6})[ \t]+(.+)$/);
+        const text = m && m[2].replace(/(?:^|[ \t]+)#+[ \t]*$/, '').trim();
+        if (!text) return;
+        const base = slugOf(text);
+        out.push({ line: line + i, level: m[1].length, text, base, slug: uniqueSlug(base, used) });
+      });
+      line += lines.length;
+    });
+    return out;
+  }
+
+  /** Nella pagina esportata o stampata i titoli hanno un id, così i collegamenti funzionano da soli. */
+  function addHeadingIds(html) {
+    const used = new Set();
+    return html.replace(/<(h[1-6]) data-slug="([^"]*)"/g, (_, tag, slug) => `<${tag} id="${uniqueSlug(slug, used)}"`);
+  }
+
+  /** Clic su un collegamento interno: editor e anteprima vanno a quel titolo. */
+  function openAnchor(hash) {
+    let name = hash.replace(/^#/, '');
+    try { name = decodeURIComponent(name); } catch (e) { /* resta com'è */ }
+    const list = headings(getEditorContent());
+    // Gli indici creati fino alla 1.6.1.1 toglievano le lettere accentate
+    const oldName = h => h.text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
+    const target = list.find(h => h.slug === name) || list.find(h => oldName(h) === name);
+    if (!target) return false;
+
+    const cm = typeof easyMDE !== 'undefined' && easyMDE ? easyMDE.codemirror : null;
+    if (cm && cm.charCoords) cm.scrollTo(null, Math.max(0, cm.charCoords({ line: target.line, ch: 0 }, 'local').top - 8));
+    // Dopo lo scorrimento sincronizzato, l'anteprima si allinea esattamente al titolo
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const box = showLine(target.line);
+      if (!box) return;
+      const from = box._mpChunk.line;
+      const before = list.filter(h => h.base === target.base && h.line >= from && h.line < target.line).length;
+      const el = Array.from(box.querySelectorAll('[data-slug]')).filter(h => h.getAttribute('data-slug') === target.base)[before];
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+    }));
+    return true;
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest && e.target.closest('#preview-content a[href^="#"]');
+      if (!link) return;
+      e.preventDefault();
+      openAnchor(link.getAttribute('href'));
+    });
   }
 
   const PAGEBREAK_RX = /^[ \t]*(?:\\pagebreak|<!--\s*pagebreak\s*-->|---pagebreak---|===pagebreak===)[ \t]*$/gim;
@@ -117,7 +199,7 @@ window.MiniPadPreview = (function () {
     return done ? out + text.slice(done) : text;
   }
 
-  function renderToHTML(markdown) {
+  function renderToHTML(markdown, { anchors = false } = {}) {
     init();
     if (typeof marked === 'undefined') return escapeHtml(markdown || '');
 
@@ -144,6 +226,7 @@ window.MiniPadPreview = (function () {
       });
     }
 
+    if (anchors) html = addHeadingIds(html);
     if (photos.length) html = html.replace(/data:image\/png;base64,MiniPadPhoto(\d+)x/g, (t, n) => photos[+n] || t);
     return html;
   }
@@ -381,6 +464,8 @@ window.MiniPadPreview = (function () {
   return {
     init,
     renderToHTML,
+    headings,
+    openAnchor,
     replacePhotos,
     updatePreviewWithContent,
     updatePreviewDebounced,

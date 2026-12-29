@@ -29,6 +29,10 @@ function initEasyMDE(initialContent = '') {
         }
     };
 
+    // CodeMirror usa Ctrl+U per annullare la selezione: qui sottolinea, come dice il pulsante
+    const underline = () => insertMarkdown('<u>', '</u>');
+    easyMDE.codemirror.addKeyMap({ 'Ctrl-U': underline, 'Cmd-U': underline });
+
     easyMDE.codemirror.on('beforeChange', trackVersion);
 
     // Listen for content changes
@@ -656,6 +660,9 @@ function updateTabTitleFromContent(tab) {
         newTitle = lines[0].trim().substring(0, 120) || getStr('new_tab_name');
     }
     
+    // Note create dall'indice chat: il nome è la domanda, senza fumetto e "Turno 1 —"
+    newTitle = newTitle.replace(/^\u{1F4AC}\s*(?:Turno|Turn)\s+\d+\s*[—–-]\s*(?=\S)/u, '');
+
     tab.name = newTitle.substring(0, 120);
 }
 

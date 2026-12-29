@@ -440,7 +440,7 @@ window.MiniPadExport = (function () {
      Export HTML standalone
      ============================================================ */
   function exportHTML(content, name) {
-    const body = MiniPadPreview.renderToHTML(content);
+    const body = MiniPadPreview.renderToHTML(content, { anchors: true });
     const title = escapeHtml(name || 'minipad');
     const doc = `<!DOCTYPE html>
 <html lang="it">
@@ -815,7 +815,7 @@ ${body}
       themeThBg = '#ececec';
     }
 
-    const body = MiniPadPreview.renderToHTML(content);
+    const body = MiniPadPreview.renderToHTML(content, { anchors: true });
     const w = window.open('', '_blank');
     if (!w) {
       alert(tr('Il browser ha bloccato la finestra: consenti i popup per stampare o salvare in PDF.'));
@@ -1049,11 +1049,7 @@ ${opts.footerDate ? `
     const footerDate = document.getElementById('print-opt-footer-date')?.checked ?? true;
     const h1Break = document.getElementById('print-opt-h1-break')?.checked ?? false;
 
-    let title = 'minipad';
-    const titleEl = document.getElementById('doc-title') || document.querySelector('.note-tab.active .tab-title');
-    if (titleEl) {
-      title = (titleEl.value || titleEl.textContent || 'minipad').trim();
-    }
+    const title = typeof getCurrentTabName === 'function' ? getCurrentTabName() : 'minipad';
 
     const marginPaddingMap = {
       compact: '16px 20px',
@@ -1214,11 +1210,7 @@ ${opts.footerDate ? `
       content = window.editorInstance.value();
     }
 
-    let title = 'minipad';
-    const titleEl = document.getElementById('doc-title') || document.querySelector('.note-tab.active .tab-title');
-    if (titleEl) {
-      title = (titleEl.value || titleEl.textContent || 'minipad').trim();
-    }
+    const title = typeof getCurrentTabName === 'function' ? getCurrentTabName() : 'minipad';
 
     if (action === 'direct-pdf') {
       exportPDF(content, title, {

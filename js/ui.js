@@ -486,11 +486,20 @@
             document.getElementById('find-bar').style.display = 'none';
             document.getElementById('find-count').textContent = '';
         }
+        /** Il testo in cui cercare: le foto incorporate non contano e non vanno mai modificate. */
+        function searchableText() {
+            const photos = [];
+            const mark = i => String.fromCharCode(0xE200 + i);
+            const text = MiniPadPreview.replacePhotos(getEditorContent(), data => mark(photos.push(data) - 1));
+            const restore = t => photos.length
+                ? t.replace(/[\uE200-\uF8FF]/g, ch => photos[ch.charCodeAt(0) - 0xE200] ?? ch) : t;
+            return { text, restore };
+        }
         function highlightFind() {
             const query = document.getElementById('find-input').value;
             const countEl = document.getElementById('find-count');
             if (!query) { countEl.textContent = ''; return; }
-            const text = typeof getEditorContent === 'function' ? getEditorContent() : '';
+            const { text } = searchableText();
             const re = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
             const matches = [...text.matchAll(re)];
             countEl.textContent = matches.length > 0
@@ -502,11 +511,12 @@
             const replace = document.getElementById('replace-input').value;
             if (!query) return;
             if (!easyMDE) return;
-            const currentContent = getEditorContent();
+            const { text: currentContent, restore } = searchableText();
             const re = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
             const matches = (currentContent.match(re) || []).length;
             if (matches === 0) { alert(tr('Nessuna occorrenza trovata.')); return; }
-            const newContent = currentContent.replace(re, replace);
+            // Funzione e non testo: in replace() "$$" diventerebbe "$"
+            const newContent = restore(currentContent.replace(re, () => replace));
             setEditorContent(newContent);
             handleInput(newContent);
             document.getElementById('find-count').textContent =
@@ -517,16 +527,15 @@
         function generateTOC() {
             if (!easyMDE) return;
             const content = getEditorContent();
-            const lines = content.split('\n');
-            const headings = lines.filter(l => /^#{1,6}\s/.test(l));
+            const headings = MiniPadPreview.headings(content);
             if (headings.length === 0) { alert(tr('Nessun titolo trovato nel documento.')); return; }
             let toc = `## ${tr('Indice')}\n\n`;
+            const open = []; // livelli aperti: il rientro cresce di un passo anche se si salta da # a ###
             headings.forEach(h => {
-                const level = h.match(/^(#+)/)[1].length;
-                const text = h.replace(/^#+\s*/, '').trim();
-                const anchor = text.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
-                const indent = '  '.repeat(level - 1);
-                toc += `${indent}- [${text}](#${anchor})\n`;
+                while (open.length && open[open.length - 1] >= h.level) open.pop();
+                const text = h.text.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1');
+                toc += `${'  '.repeat(open.length)}- [${text}](#${h.slug})\n`;
+                open.push(h.level);
             });
             toc += '\n';
             const doc = easyMDE.codemirror.getDoc();
