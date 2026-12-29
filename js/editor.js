@@ -30,10 +30,10 @@ function initEasyMDE(initialContent = '') {
     };
 
     // Listen for content changes
-    easyMDE.codemirror.on('change', () => {
+    easyMDE.codemirror.on('change', (cm, change) => {
+        foldPhotos(cm, change);
         if (_loadingNote) return; // cambio nota: non è l'utente che scrive
-        const content = easyMDE.value();
-        handleInput(content);
+        handleInput();
     });
 
     // Listen for scroll to sync with preview
@@ -50,6 +50,29 @@ function getEditorContent() {
 function setEditorContent(content) {
     if (easyMDE) {
         easyMDE.value(content);
+    }
+}
+
+// ===== Foto incorporate =====
+// Una foto è una riga di milioni di caratteri: l'editor ne mostra solo un'etichetta.
+// Il testo della nota non cambia.
+function foldPhotos(cm, change) {
+    if (!cm.markText) return;
+    const first = change ? change.from.line : 0;
+    const last = change ? first + change.text.length - 1 : cm.lineCount() - 1;
+    for (let line = first; line <= last; line++) {
+        const text = cm.getLine(line);
+        if (!text || text.length < 1000 || !text.includes('data:image/')) continue;
+        MiniPadPreview.replacePhotos(text, (data, at) => {
+            const from = { line, ch: at }, to = { line, ch: at + data.length };
+            if (cm.findMarks(from, to).some(mark => mark.mpPhoto)) return '';
+            const label = document.createElement('span');
+            label.className = 'mp-photo-fold';
+            const mb = data.length * 0.75 / 1048576;
+            label.textContent = getStr('photo') + ' ' + (mb >= 0.1 ? mb.toFixed(1) + ' MB' : Math.ceil(mb * 1024) + ' KB');
+            cm.markText(from, to, { replacedWith: label, atomic: true }).mpPhoto = true;
+            return '';
+        });
     }
 }
 
@@ -100,6 +123,10 @@ function syncScrollFromEditor() {
         const scrollInfo = easyMDE.codemirror.getScrollInfo();
         const maxEditorScroll = scrollInfo.height - scrollInfo.clientHeight;
         if (maxEditorScroll <= 0) return;
+        // Agli estremi e a metà nota l'anteprima mostra la stessa riga dell'editor
+        const cm = easyMDE.codemirror;
+        if (scrollInfo.top > 0 && scrollInfo.top < maxEditorScroll && typeof MiniPadPreview !== 'undefined' &&
+            MiniPadPreview.showLine(cm.lineAtHeight(scrollInfo.top, 'local'), false)) return;
 
         const ratio = scrollInfo.top / maxEditorScroll;
         const maxPreviewScroll = _previewPaneEl.scrollHeight - _previewPaneEl.clientHeight;
@@ -189,6 +216,7 @@ function newNote() {
 }
 
 function switchNote(id) {
+    syncOpenNote();
     activeTabId = id;
     try {
         localStorage.setItem('minipad_active_tab', id);
@@ -208,6 +236,7 @@ function switchNote(id) {
 
 function deleteNote(e, id) {
     e.stopPropagation();
+    syncOpenNote();
     if (tabs.length === 1) {
         if (!confirm(getStr('tab_close_confirm'))) return;
         moveToTrash(tabs[0]);
@@ -339,7 +368,10 @@ function addNote(name, content) {
 function updateTabTitleFromContent(tab) {
     if (tab.isTitleManual) return; // Don't overwrite manual titles
 
-    const lines = tab.content.trim().split('\n');
+    // Solo la prima riga con del testo: la nota può essere enorme
+    const start = tab.content.search(/\S/);
+    const end = tab.content.indexOf('\n', start);
+    const lines = [start < 0 ? '' : tab.content.slice(start, end < 0 ? undefined : end).trimEnd()];
     let newTitle = '';
     
     // Check for markdown headings
@@ -674,10 +706,27 @@ function escapeHtml(text) {
 // ===== Input Handler =====
 let _statsTimeout = null;
 
-function handleInput(content) {
+const HUGE_NOTE = 2000000;
+let _textPending = false; // l'editor è più avanti di tab.content (solo note enormi)
+
+/**
+ * Porta il testo dell'editor nella nota. Per le note enormi (foto) ricostruirlo a ogni
+ * tasto rallenterebbe la scrittura: chi legge o salva le note chiama prima questa.
+ */
+function syncOpenNote() {
+    if (!_textPending) return;
+    _textPending = false;
+    const tab = tabs.find(t => t.id === _editorNoteId);
+    if (!tab) return;
+    tab.content = getEditorContent();
+    updateTabTitleFromContent(tab);
+}
+
+function handleInput() {
     const tab = tabs.find(t => t.id === activeTabId);
     if (tab) {
-        tab.content = content;
+        _textPending = true;
+        if (tab.content.length < HUGE_NOTE) syncOpenNote();
         updateTabTitleFromContent(tab);
         tab.updatedAt = new Date().toLocaleString(currentLang === 'it' ? 'it-IT' : 'en-US', { 
             day: '2-digit', 
@@ -689,11 +738,13 @@ function handleInput(content) {
 
     renderSaveStatus('saving');
     clearTimeout(autoSaveTimeout);
-    autoSaveTimeout = setTimeout(saveNow, 1000);
+    // Dopo una pausa di un secondo, ma mai più di tre anche se si scrive senza fermarsi
+    if (!_unsavedSince) _unsavedSince = Date.now();
+    autoSaveTimeout = setTimeout(saveNow, Math.max(0, Math.min(1000, _unsavedSince + 3000 - Date.now())));
 
     // Live preview a 60 FPS con debounce rapido (60ms)
     if (typeof MiniPadPreview !== 'undefined') {
-        MiniPadPreview.updatePreviewDebounced(content, 60);
+        MiniPadPreview.updatePreviewDebounced(() => { syncOpenNote(); return tab ? tab.content : getEditorContent(); }, 60);
     } else {
         clearTimeout(previewTimeout);
         previewTimeout = setTimeout(() => { 
@@ -719,8 +770,21 @@ let _archiveUnreadable = false;
 let _saveQueue = Promise.resolve();
 let _storageChannel = null;
 let _archiveStore = null;
+let _unsavedSince = 0;
+const ARCHIVE_TIMEOUT = 4000;
+const ARCHIVE_STUCK = 'archivio bloccato';
+
+/** Un archivio che non risponde vale come un archivio guasto. */
+function withTimeout(promise, ms) {
+    let timer;
+    const expired = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(ARCHIVE_STUCK)), ms);
+    });
+    return Promise.race([promise, expired]).finally(() => clearTimeout(timer));
+}
 
 function snapshotState() {
+    syncOpenNote();
     const copy = list => list.map(x => ({ ...x }));
     return { tabs: copy(tabs), groups: copy(groups), trash: copy(trash) };
 }
@@ -734,6 +798,7 @@ function sameList(a, b) {
 }
 
 function differsFrom(state) {
+    syncOpenNote();
     return !sameList(tabs, state.tabs) || !sameList(groups, state.groups) || !sameList(trash, state.trash);
 }
 
@@ -790,8 +855,8 @@ async function readArchive() {
 function absorbArchive(archive) {
     if (archive.tabs.length === 0) return; // archivio svuotato da fuori: teniamo le note aperte
     const theirs = { tabs: archive.tabs, groups: archive.groups, trash: archive.trash };
-    const before = tabs.find(t => t.id === activeTabId);
     const previous = snapshotState();
+    const before = tabs.find(t => t.id === activeTabId);
     const merged = mergeLists(_base.tabs, tabs, theirs.tabs);
     if (merged.length > 0) tabs = merged;
     groups = mergeLists(_base.groups, groups, theirs.groups);
@@ -822,34 +887,78 @@ async function writeArchive() {
         const tx = store.transaction;
         tx.oncomplete = resolve;
         tx.onabort = tx.onerror = () => reject(tx.error || new Error('transazione annullata'));
-        const requests = ARCHIVE_KEYS.map(k => store.get(k));
-        requests[requests.length - 1].onsuccess = () => {
-            try {
-                absorbArchive(toArchive(requests.map(r => r.result)));
-                state = snapshotState();
-                savedAt = Math.max(Date.now(), _savedAt + 1);
-                [state.tabs, state.groups, state.trash, savedAt].forEach((value, i) => store.put(value, ARCHIVE_KEYS[i]));
-            } catch (e) {
-                reject(e);
-                tx.abort();
-            }
+        const guard = fn => () => {
+            try { fn(); } catch (e) { reject(e); tx.abort(); }
         };
+        const write = (current) => {
+            state = snapshotState();
+            savedAt = Math.max(Date.now(), _savedAt + 1);
+            // Se l'archivio è come lo ricordiamo si riscrivono solo gli elenchi cambiati
+            ['tabs', 'groups', 'trash'].forEach((name, i) => {
+                if (!current || !sameList(state[name], _base[name])) store.put(state[name], ARCHIVE_KEYS[i]);
+            });
+            store.put(savedAt, 'minipad_saved_at');
+        };
+        const stamp = store.get('minipad_saved_at');
+        stamp.onsuccess = guard(() => {
+            // Nessun'altra finestra ha scritto: inutile rileggere tutto
+            if (_savedAt && stamp.result === _savedAt) return write(true);
+            const requests = ARCHIVE_KEYS.map(k => store.get(k));
+            requests[requests.length - 1].onsuccess = guard(() => {
+                absorbArchive(toArchive(requests.map(r => r.result)));
+                write(false);
+            });
+        });
     }));
     _base = _persisted = state;
     _savedAt = savedAt;
 }
 
+const PHOTO_REF = 'data:minipad/photo,';
+
+function photoKey(data) {
+    let h = data.length;
+    const step = Math.max(1, Math.floor(data.length / 997));
+    for (let i = 0; i < data.length; i += step) h = (h * 31 + data.charCodeAt(i)) | 0;
+    return data.length + '-' + (h >>> 0);
+}
+
+function photosOf(list) {
+    const photos = new Map();
+    list.forEach(x => {
+        MiniPadPreview.replacePhotos(x.content, data => { photos.set(photoKey(data), data); return ''; });
+    });
+    return photos;
+}
+
 /** Scrittura immediata in localStorage: funziona anche mentre la pagina si chiude. */
 function writeLocalCopy() {
     const state = snapshotState();
+    // Lo spazio qui è poco: si copiano solo le note diverse dall'archivio, più l'ordine di tutte
+    const changed = (list, base) => {
+        const known = new Map(base.map(x => [x.id, x]));
+        return list.filter(x => !known.has(x.id) || !sameItem(x, known.get(x.id)));
+    };
+    // Le foto già in archivio non si ricopiano: basta un riferimento
+    const archived = photosOf([..._base.tabs, ..._base.trash]);
+    const light = list => list.map(x => ({ ...x, content: MiniPadPreview.replacePhotos(x.content, data => {
+        const key = photoKey(data);
+        return archived.get(key) === data ? PHOTO_REF + key + ';' : data;
+    }) }));
     const copy = {
         base: _archiveUnreadable ? null : _savedAt, // null: da unire, mai da sostituire
         savedAt: Date.now(),
-        ...state
+        tabs: light(changed(state.tabs, _base.tabs)),
+        tabIds: state.tabs.map(t => t.id),
+        groups: state.groups,
+        trash: light(changed(state.trash, _base.trash)),
+        trashIds: state.trash.map(t => t.id)
     };
+    // Foto nuove troppo grandi per localStorage: inutile provare, ci pensa solo l'archivio
+    if (copy.tabs.reduce((n, t) => n + t.content.length, 0) > 10000000) return false;
     // Se manca spazio per una copia nuova si riscrive una di quelle già riprese,
     // e come ultima risorsa si salvano le note aperte senza il cestino
-    for (const data of [copy, { ...copy, trash: undefined }].map(c => JSON.stringify(c))) {
+    for (const data of [copy, { ...copy, trash: undefined, trashIds: undefined }].map(c => JSON.stringify(c))) {
         for (const key of [_copyKey, ...Object.keys(_recoveredCopies)]) {
             try {
                 localStorage.setItem(key, data);
@@ -877,12 +986,16 @@ function dropRecoveredCopies() {
 
 /** Restituisce true solo se le note sono state scritte davvero. */
 function saveToStorage() {
+    _unsavedSince = 0;
     renderSaveStatus('saving');
     _saveQueue = _saveQueue.then(async () => {
         let ok = false;
         try {
             if (!_archiveUnreadable && hasArchive()) {
-                await writeArchive();
+                const writing = writeArchive();
+                // Scrittura lenta ma riuscita: l'avviso d'errore non deve restare
+                writing.then(() => { if (_saveState === 'error' && !differsFrom(_base)) renderSaveStatus('saved'); }, () => { });
+                await withTimeout(writing, ARCHIVE_TIMEOUT);
                 ok = true;
                 if (!differsFrom(_base)) {
                     try { localStorage.removeItem(_copyKey); } catch (e) { }
@@ -963,7 +1076,11 @@ function readLocalCopies() {
             const raw = localStorage.getItem(key);
             try {
                 const copy = JSON.parse(raw);
-                if (Array.isArray(copy.tabs) && Array.isArray(copy.groups)) copies.push({ ...copy, key, raw });
+                if (!Array.isArray(copy.tabs) || !Array.isArray(copy.groups)) continue;
+                // Le copie più vecchie contenevano tutte le note, senza l'elenco a parte
+                const tabIds = copy.tabIds || copy.tabs.map(t => t.id);
+                const trashIds = copy.trashIds || (copy.trash || []).map(t => t.id);
+                copies.push({ ...copy, tabIds, trashIds, key, raw });
             } catch (e) { console.warn("Copia locale illeggibile", key); }
         }
     } catch (e) { }
@@ -981,7 +1098,13 @@ async function loadFromStorage() {
     let archive = null;
     for (const wait of [0, 200, 600]) {
         if (wait) await new Promise(r => setTimeout(r, wait));
-        try { archive = await readArchive(); break; } catch (e) { console.error("Load failed", e); }
+        try {
+            archive = await withTimeout(readArchive(), ARCHIVE_TIMEOUT * 4);
+            break;
+        } catch (e) {
+            console.error("Load failed", e);
+            if (e.message === ARCHIVE_STUCK) break; // ha già aspettato abbastanza
+        }
     }
     if (!archive) {
         _archiveUnreadable = true;
@@ -998,10 +1121,23 @@ async function loadFromStorage() {
     };
 
     // Una copia nata da questo stesso archivio lo aggiorna; le altre si uniscono senza cancellare nulla
+    const rebuild = (ids, copied, base) => {
+        const known = new Map([...base, ...copied].map(x => [x.id, x]));
+        return ids.map(id => known.get(id)).filter(Boolean);
+    };
     let replaced = false;
-    readLocalCopies().forEach(copy => {
-        if (!replaced && copy.base === archive.savedAt && copy.tabs.length > 0) {
-            current = { tabs: copy.tabs, groups: copy.groups, trash: copy.trash || current.trash };
+    const copies = readLocalCopies();
+    const archived = copies.length ? photosOf([...archive.tabs, ...archive.trash]) : null;
+    copies.forEach(copy => {
+        [...copy.tabs, ...(copy.trash || [])].forEach(x => {
+            x.content = x.content.replace(/data:minipad\/photo,([\d-]+);/g, (ref, key) => archived.get(key) || ref);
+        });
+        if (!replaced && copy.base === archive.savedAt && copy.tabIds.length > 0) {
+            current = {
+                tabs: rebuild(copy.tabIds, copy.tabs, archive.tabs),
+                groups: copy.groups,
+                trash: copy.trash ? rebuild(copy.trashIds, copy.trash, archive.trash) : current.trash
+            };
             replaced = true;
         } else {
             current = {
@@ -1237,7 +1373,7 @@ function clearEditor() {
     if (confirm(getStr('clear_editor_confirm'))) {
         if (easyMDE) {
             easyMDE.value('');
-            handleInput('');
+            handleInput();
         }
     }
 }
@@ -1335,6 +1471,7 @@ function importFile(event) {
 }
 
 function exportBackup() {
+    syncOpenNote();
     const dataStr = JSON.stringify({ app: 'minipad', tabs, groups }, null, 2);
     const dateStr = new Date().toISOString().split('T')[0];
     downloadFile(`minipad_backup_${dateStr}.json`, dataStr, "application/json");
@@ -1342,6 +1479,7 @@ function exportBackup() {
 }
 
 async function importBackup(e) {
+    syncOpenNote();
     const file = e.target.files[0];
     if (!file) return;
     const text = await file.text();
@@ -1548,10 +1686,25 @@ function toggleSidebar() {
 
 // ===== Stats Update =====
 function updateStats() {
-    const content = getEditorContent() || '';
-    const chars = content.length;
-    const words = content.trim() ? content.trim().split(/\s+/).length : 0;
-    const lines = content ? content.split('\n').length : 0;
+    // Riga per riga, senza ricostruire tutto il testo; una foto vale come una parola
+    let chars = -1, words = 0, lines = 0;
+    if (easyMDE) easyMDE.codemirror.eachLine(handle => {
+        const text = handle.text;
+        lines++;
+        chars += text.length + 1;
+        let inWord = false;
+        for (let i = 0; i < text.length; i++) {
+            const code = text.charCodeAt(i);
+            const space = code <= 32 || (code >= 160 && /\s/.test(text[i]));
+            if (!space && !inWord) words++;
+            inWord = !space;
+            if (code === 44 && text.length > 1000 && text.startsWith(';base64,', i - 7)) {
+                const end = text.indexOf(')', i);
+                if (end > 0) i = end - 1;
+            }
+        }
+    });
+    if (chars <= 0) chars = lines = 0;
     const pages = Math.max(1, Math.ceil(words / 500));
     const sLeft = document.getElementById('status-left');
     const loc = currentLang === 'it' ? 'it-IT' : 'en-US';

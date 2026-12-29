@@ -43,15 +43,68 @@ const urlsToCache = [
   'https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js'
 ];
 
+// Font delle formule: senza, offline le formule mai viste prima si leggono male
+const KATEX_FONTS = [
+  'AMS-Regular',
+  'Caligraphic-Bold',
+  'Caligraphic-Regular',
+  'Fraktur-Bold',
+  'Fraktur-Regular',
+  'Main-Bold',
+  'Main-BoldItalic',
+  'Main-Italic',
+  'Main-Regular',
+  'Math-BoldItalic',
+  'Math-Italic',
+  'SansSerif-Bold',
+  'SansSerif-Italic',
+  'SansSerif-Regular',
+  'Script-Regular',
+  'Size1-Regular',
+  'Size2-Regular',
+  'Size3-Regular',
+  'Size4-Regular',
+  'Typewriter-Regular'
+].map((name) => `https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/fonts/KaTeX_${name}.woff2`);
+
+const NETWORK_TIMEOUT = 3000;
+
+/** Un file alla volta e con più tentativi: con una rete instabile uno solo non deve far perdere gli altri. */
+async function precache(cache, url) {
+  const external = url.startsWith('http');
+  if (external) {
+    const known = await caches.match(url); // indirizzo con versione: non cambia mai
+    if (known) return cache.put(url, known);
+  }
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, external ? { mode: 'cors' } : { cache: 'no-cache' });
+      if (!res.ok) throw new Error(url + ': ' + res.status);
+      return await cache.put(url, res);
+    } catch (err) {
+      if (attempt >= 2) throw err;
+      await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+    }
+  }
+}
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(urlsToCache).catch((err) => {
-        console.warn('[SW] Alcuni asset non sono stati pre-caricati in cache:', err);
-      });
-    })
-  );
-  self.skipWaiting();
+  event.waitUntil((async () => {
+    const updating = (await caches.keys()).some((name) => name !== CACHE_NAME);
+    const cache = await caches.open(CACHE_NAME);
+    const all = [...urlsToCache, ...KATEX_FONTS];
+    const results = await Promise.all(all.map((url) =>
+      precache(cache, url).then(() => null, (err) => ({ url, err }))
+    ));
+    const failed = results.filter(Boolean);
+    if (failed.length) console.warn('[SW] Non pre-caricati:', failed);
+    // Aggiornamento scaricato a metà: si tiene la versione vecchia, completa. Si riprova alla prossima visita.
+    if (updating && failed.some((f) => !f.url.startsWith('http'))) {
+      await caches.delete(CACHE_NAME);
+      throw new Error('aggiornamento incompleto');
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -82,15 +135,19 @@ self.addEventListener('fetch', (event) => {
 
   if (isHtml) {
     event.respondWith(
-      fetch(req)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+      caches.match(req, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html')).then((cached) => {
+        const network = fetch(req).then((networkResponse) => {
+          if (networkResponse.status === 200 && !networkResponse.redirected) {
             const clone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           }
           return networkResponse;
-        })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+        });
+        if (!cached) return network;
+        // Rete lenta, assente o in errore: dopo pochi secondi si apre la copia salvata
+        const slow = new Promise((resolve) => setTimeout(() => resolve(cached), NETWORK_TIMEOUT));
+        return Promise.race([network.then((res) => (res.ok ? res : cached), () => cached), slow]);
+      })
     );
     return;
   }

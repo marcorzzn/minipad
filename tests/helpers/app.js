@@ -28,6 +28,7 @@ function createDisk(initial = {}) {
   let queue = Promise.resolve();
   const transaction = async (callback) => {
     if (disk.failRead) throw new Error('lettura fallita');
+    if (disk.hang) await new Promise(() => {}); // non risponde mai
     const writes = [];
     const requests = [];
     const tx = { error: null, aborted: false, abort() { tx.aborted = true; } };
@@ -37,9 +38,9 @@ function createDisk(initial = {}) {
       put(v, k) { writes.push([k, structuredClone(v)]); }
     });
     await null;
-    requests.forEach(r => r.onsuccess && r.onsuccess());
+    while (requests.length) { const r = requests.shift(); if (r.onsuccess) r.onsuccess(); }
     await new Promise(r => setTimeout(r, 1));
-    if (disk.failWrite || tx.aborted) {
+    if (disk.failWrite || disk.freeze || tx.aborted) {
       tx.error = new Error('scrittura fallita');
       tx.onabort();
     } else {
@@ -78,6 +79,7 @@ class FakeCodeMirror {
   getHistory() { return { done: this.done.slice() }; }
   setHistory(h) { this.done = h.done.slice(); }
   clearHistory() { this.done = []; }
+  eachLine(fn) { this.text.split('\n').forEach(text => fn({ text })); }
   getWrapperElement() { return this.el || (this.el = this.doc.createElement('div')); }
   getCursor() { return { line: 0, ch: 0 }; }
   setCursor() {}
@@ -118,6 +120,8 @@ async function openApp(disk, { localStorage = {}, confirm = () => true } = {}) {
   for (const rel of APP) vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), ctx, { filename: rel });
   await window.init();
   await settle();
+  const queue = () => vm.runInContext('_saveQueue', ctx);
+  openQueues.add(queue);
   return {
     window,
     /** Copia dei dati dell'app, confrontabile con assert (altra finestra, altri prototipi). */
@@ -129,12 +133,18 @@ async function openApp(disk, { localStorage = {}, confirm = () => true } = {}) {
       disk.channels.forEach(c => { if (c.owner === window) disk.channels.delete(c); });
       let queue; // finché arrivano salvataggi nuovi, aspetta l'ultimo
       while (queue !== (queue = vm.runInContext('_saveQueue', ctx))) await queue;
+      openQueues.delete(queue);
       window.close();
     }
   };
 }
 
-const settle = (ms = 40) => new Promise(r => setTimeout(r, ms));
+/** Aspetta i messaggi tra finestre e poi la fine dei salvataggi in corso, anche a PC carico. */
+const openQueues = new Set();
+const settle = async (ms = 40) => {
+  await new Promise(r => setTimeout(r, ms));
+  for (const queue of openQueues) await Promise.race([queue(), new Promise(r => setTimeout(r, 3000))]);
+};
 const note = (id, content, extra = {}) =>
   ({ id, name: 'Nota ' + id, content, groupId: null, isTitleManual: true, updatedAt: 'x', ...extra });
 

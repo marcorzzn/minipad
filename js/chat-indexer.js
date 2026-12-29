@@ -1067,6 +1067,8 @@ window.MiniPadChatIndexer = (function () {
     const content = document.getElementById('preview-content');
     if (!content) return;
     let el = null;
+    // Il titolo può trovarsi in un blocco dell'anteprima non ancora disegnato
+    const chunk = typeof MiniPadPreview !== 'undefined' && MiniPadPreview.showLine ? MiniPadPreview.showLine(line) : null;
     const want = fold(plainTitle(title || '', 400)).replace(/[^\p{L}\p{N}]+/gu, '');
     if (want) {
       // occorrenza: quanti titoli con lo stesso testo precedono questa riga
@@ -1075,7 +1077,7 @@ window.MiniPadChatIndexer = (function () {
       const same = items.filter(it => fold(it.title).replace(/[^\p{L}\p{N}]+/gu, '') === want && it.line < line).length;
       const hs = Array.from(content.querySelectorAll('h1, h2, h3, h4, h5, h6'))
         .filter(h => fold(h.textContent).replace(/[^\p{L}\p{N}]+/gu, '').includes(want));
-      el = hs[same] || hs[0] || null;
+      el = (chunk && hs.find(h => chunk.contains(h))) || hs[same] || hs[0] || null;
     }
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
