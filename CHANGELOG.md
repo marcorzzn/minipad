@@ -2,6 +2,20 @@
 
 Tutte le modifiche significative a questo progetto sono documentate in questo file.
 
+## [v1.6.1.1] - 2026-12-29
+
+### Esportazione .tex e .txt
+
+- **Corretti**:
+  - Le formule che iniziano con un numero (`$2^n$`, `$0 < x$`) venivano prese per prezzi.
+  - Tra due formule con `<` e `>` poteva sparire un pezzo di testo.
+  - `.tex`: `_`, `&` e `%` erano protetti due volte o, nelle tabelle, per niente.
+  - `.tex`: le liste si spezzavano con più righe, formule o codice in una voce; quelle miste perdevano i livelli.
+  - `.tex`: il titolo di una nota con `_` nel nome era sbagliato.
+  - I link con parentesi nell'indirizzo venivano troncati.
+  - `.txt`: i salti pagina scritti nel codice venivano sostituiti e i rientri delle liste andavano persi.
+- **Immagini**: diventano `[Immagine: descrizione]`, con l'indirizzo se sono sul web. Le foto non sono incluse nel file.
+
 ## [v1.6.1] - 2026-12-29
 
 ### Interfaccia
