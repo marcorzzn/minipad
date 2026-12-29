@@ -108,7 +108,7 @@ async function openApp(disk, { localStorage = {}, confirm = () => true } = {}) {
     this.value = (v) => (v === undefined ? this.codemirror.text : this.codemirror.set(v, 'setValue'));
   };
   window.BroadcastChannel = class {
-    constructor() { disk.channels.add(this); }
+    constructor() { this.owner = window; disk.channels.add(this); }
     postMessage(data) {
       disk.channels.forEach(c => { if (c !== this && c.onmessage) setTimeout(() => c.onmessage({ data }), 0); });
     }
@@ -125,7 +125,12 @@ async function openApp(disk, { localStorage = {}, confirm = () => true } = {}) {
     cm: vm.runInContext('easyMDE', ctx).codemirror,
     status: () => window.document.getElementById('status-right'),
     /** Chiude la finestra: i timer smettono di girare. */
-    kill() { window.close(); }
+    async kill() {
+      disk.channels.forEach(c => { if (c.owner === window) disk.channels.delete(c); });
+      let queue; // finché arrivano salvataggi nuovi, aspetta l'ultimo
+      while (queue !== (queue = vm.runInContext('_saveQueue', ctx))) await queue;
+      window.close();
+    }
   };
 }
 

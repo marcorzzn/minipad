@@ -17,7 +17,7 @@ test('Ctrl+Z dopo il cambio nota non riporta il testo della nota precedente', as
   assert.equal(app.cm.text, 'due');
   await app.window.saveToStorage();
   assert.deepEqual(contents(disk), ['uno', 'due', 'tre']);
-  app.kill();
+  await app.kill();
 });
 
 test('Ctrl+Z: ogni nota ritrova la propria cronologia', async () => {
@@ -30,7 +30,7 @@ test('Ctrl+Z: ogni nota ritrova la propria cronologia', async () => {
   app.cm.undo();
   assert.equal(app.cm.text, 'uno');
   assert.equal(app.run('tabs')[0].content, 'uno');
-  app.kill();
+  await app.kill();
 });
 
 test('aprire una nota non ne cambia data né titolo; scrivere sì', async () => {
@@ -41,7 +41,7 @@ test('aprire una nota non ne cambia data né titolo; scrivere sì', async () => 
   app.cm.type('!');
   assert.equal(app.run('tabs')[0].name, 'uno!');
   assert.notEqual(app.run('tabs')[0].updatedAt, 'x');
-  app.kill();
+  await app.kill();
 });
 
 test('"Sostituisci tutto" viene salvato e si può annullare', async () => {
@@ -51,7 +51,7 @@ test('"Sostituisci tutto" viene salvato e si può annullare', async () => {
   assert.equal(app.run('tabs')[0].content, 'sostituito');
   app.cm.undo();
   assert.equal(app.run('tabs')[0].content, 'uno');
-  app.kill();
+  await app.kill();
 });
 
 /* ---------- 2. Lettura fallita ---------- */
@@ -71,7 +71,7 @@ test('se la lettura fallisce all\'avvio le note salvate non vengono sovrascritte
   assert.deepEqual(all.slice(0, 3), ['uno', 'due', 'tre']);
   assert.equal(all.length, 4);
   assert.match(all[3], /scritto durante il guasto/);
-  app.kill(); again.kill();
+  await app.kill(); await again.kill();
 });
 
 test('un guasto di lettura momentaneo viene superato da solo', async () => {
@@ -81,7 +81,7 @@ test('un guasto di lettura momentaneo viene superato da solo', async () => {
   const app = await openApp(disk);
   assert.equal(app.window.alerts.length, 0);
   assert.equal(app.run('tabs').length, 3);
-  app.kill();
+  await app.kill();
 });
 
 /* ---------- 3. Due finestre ---------- */
@@ -96,7 +96,7 @@ test('due finestre: le modifiche a note diverse restano entrambe', async () => {
   await a.window.saveToStorage();
   assert.deepEqual(contents(disk), ['uno da A', 'due da B', 'tre']);
   assert.equal(a.run('tabs')[1].content, 'due da B');
-  a.kill(); b.kill();
+  await a.kill(); await b.kill();
 });
 
 test('due finestre: la nota aperta si aggiorna, quella eliminata non torna', async () => {
@@ -112,7 +112,7 @@ test('due finestre: la nota aperta si aggiorna, quella eliminata non torna', asy
   b.cm.type('!');
   await b.window.saveToStorage(); await settle();
   assert.deepEqual(contents(disk), ['uno nuovo!', 'due']);
-  a.kill(); b.kill();
+  await a.kill(); await b.kill();
 });
 
 test('due finestre: stessa nota modificata insieme, si tengono entrambi i testi', async () => {
@@ -127,7 +127,7 @@ test('due finestre: stessa nota modificata insieme, si tengono entrambi i testi'
   assert.deepEqual(contents(disk).sort(), ['due', 'tre', 'uno A', 'uno B']);
   assert.equal(b.cm.text, 'uno B');
   assert.deepEqual(a.run('tabs').map(t => t.content).sort(), ['due', 'tre', 'uno A', 'uno B']);
-  a.kill(); b.kill();
+  await a.kill(); await b.kill();
 });
 
 test('se l\'archivio viene svuotato da fuori, le note aperte non spariscono', async () => {
@@ -136,7 +136,7 @@ test('se l\'archivio viene svuotato da fuori, le note aperte non spariscono', as
   disk.idb.clear();
   await app.window.saveToStorage();
   assert.deepEqual(contents(disk), ['uno', 'due', 'tre']);
-  app.kill();
+  await app.kill();
 });
 
 /* ---------- 4 e 5. Chiusura e copia più recente ---------- */
@@ -155,14 +155,14 @@ for (const ev of ['pagehide', 'visibilitychange', 'beforeunload']) {
     }
     const ls = lsDump(app.window);
     await settle(); // il salvataggio in IndexedDB fallisce
-    app.kill();
+    await app.kill();
     disk.failWrite = false;
     const again = await openApp(disk, { localStorage: ls });
     assert.deepEqual(again.run('tabs').map(t => t.content), ['uno ultima', 'due', 'tre']);
     await settle();
     assert.deepEqual(contents(disk), ['uno ultima', 'due', 'tre']);
     assert.equal(Object.keys(again.window.localStorage).some(k => k.startsWith('minipad_copy_')), false);
-    again.kill();
+    await again.kill();
   });
 }
 
@@ -183,14 +183,14 @@ test('beforeunload chiede conferma solo se non si riesce a scrivere da nessuna p
   app.cm.type('y');
   assert.equal(leave(), true);
   await settle();
-  app.kill();
+  await app.kill();
 });
 
 test('una copia locale vecchia non batte l\'archivio più recente', async () => {
   const disk = createDisk(three());
   const app = await openApp(disk, { localStorage: { minipad_tabs: JSON.stringify([note('1', 'VECCHIO')]) } });
   assert.deepEqual(app.run('tabs').map(t => t.content), ['uno', 'due', 'tre']);
-  app.kill();
+  await app.kill();
 });
 
 test('senza IndexedDB le note restano in localStorage, anche dal formato vecchio', async () => {
@@ -202,7 +202,7 @@ test('senza IndexedDB le note restano in localStorage, anche dal formato vecchio
   assert.equal(await app.window.saveToStorage(), true);
   const again = await openApp(disk, { localStorage: lsDump(app.window) });
   assert.deepEqual(again.run('tabs').map(t => t.content), ['uno bis']);
-  app.kill(); again.kill();
+  await app.kill(); await again.kill();
 });
 
 /* ---------- 6. Esito vero ---------- */
@@ -230,7 +230,7 @@ test('il salvataggio fallito si vede, e "Salvato" non compare', async () => {
   downloaded = null;
   app.status().click();
   assert.equal(downloaded, null);
-  app.kill();
+  await app.kill();
 });
 
 test('barra di stato offline e in inglese', async () => {
@@ -241,7 +241,7 @@ test('barra di stato offline e in inglese', async () => {
   assert.match(app.status().textContent, /^Offline \| Salvato in locale alle/);
   app.window.toggleLanguage();
   assert.match(app.status().textContent, /^Offline \| Saved locally at \d\d:\d\d$/);
-  app.kill();
+  await app.kill();
 });
 
 test('Ctrl+S salva subito e blocca la finestra del browser', async () => {
@@ -254,7 +254,7 @@ test('Ctrl+S salva subito e blocca la finestra del browser', async () => {
   assert.equal(e.defaultPrevented, true);
   await settle();
   assert.equal(contents(disk)[0], 'uno S');
-  app.kill();
+  await app.kill();
 });
 
 /* ---------- 7. Gruppi e backup ---------- */
@@ -262,7 +262,7 @@ test('una nota con un gruppo inesistente torna visibile', async () => {
   const app = await openApp(createDisk({ minipad_tabs: [note('1', 'uno', { groupId: 'group-sparito' })], minipad_groups: [] }));
   assert.equal(app.run('tabs')[0].groupId, null);
   assert.match(app.window.document.getElementById('tabs-list').textContent, /Nota 1/);
-  app.kill();
+  await app.kill();
 });
 
 test('backup: note e gruppi si ripristinano su un altro browser', async () => {
@@ -277,7 +277,7 @@ test('backup: note e gruppi si ripristinano su un altro browser', async () => {
   assert.deepEqual(contents(disk), ['nove', 'uno']);
   assert.equal(disk.idb.get('minipad_tabs')[1].groupId, 'group-7');
   assert.equal(disk.idb.get('minipad_groups')[0].name, 'Analisi');
-  a.kill(); b.kill();
+  await a.kill(); await b.kill();
 });
 
 test('backup: il formato vecchio (solo elenco di note) funziona ancora', async () => {
@@ -287,7 +287,7 @@ test('backup: il formato vecchio (solo elenco di note) funziona ancora', async (
   await app.window.importBackup({ target: { files: [{ text: async () => old }], value: '' } });
   assert.deepEqual(contents(disk), ['nove', 'uno']);
   assert.equal(disk.idb.get('minipad_tabs')[1].groupId, null);
-  app.kill();
+  await app.kill();
 });
 
 test('backup: voci non valide scartate, id di gruppo con HTML non accettati', async () => {
@@ -299,5 +299,5 @@ test('backup: voci non valide scartate, id di gruppo con HTML non accettati', as
   assert.deepEqual(contents(disk), ['nove', 'uno']);
   assert.deepEqual(disk.idb.get('minipad_groups'), []);
   assert.equal(disk.idb.get('minipad_tabs')[1].groupId, null);
-  app.kill();
+  await app.kill();
 });

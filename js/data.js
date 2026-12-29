@@ -67,7 +67,17 @@ const i18n = {
         'btn_toc': 'Genera Indice (TOC)',
         'sidebar_search': 'Cerca nelle note...',
         'install_pwa': 'Installa Minipad',
-        'delete_tab_confirm': 'Eliminare definitivamente questa nota?',
+        'delete_tab_confirm': 'Spostare questa nota nel cestino?',
+        'trash': 'Cestino',
+        'trash_info': 'Qui restano le ultime 20 note eliminate.',
+        'trash_empty_state': 'Il cestino è vuoto.',
+        'trash_restore': 'Ripristina',
+        'trash_delete': 'Elimina',
+        'trash_empty': 'Svuota cestino',
+        'trash_close': 'Chiudi',
+        'trash_deleted_on': 'Eliminata il ',
+        'trash_delete_confirm': 'Eliminare definitivamente questa nota? Non si potrà recuperare.',
+        'trash_empty_confirm': 'Eliminare definitivamente tutte le note nel cestino? Non si potranno recuperare.',
         'new_group_prompt': 'Nome del nuovo gruppo:',
         'rename_group_prompt': 'Nuovo nome gruppo:',
         'delete_group_confirm': 'Eliminare il gruppo? Le schede saranno spostate in "Senza Gruppo".',
@@ -119,7 +129,17 @@ const i18n = {
         'btn_toc': 'Generate TOC',
         'sidebar_search': 'Search notes...',
         'install_pwa': 'Install Minipad',
-        'delete_tab_confirm': 'Permanently delete this note?',
+        'delete_tab_confirm': 'Move this note to the trash?',
+        'trash': 'Trash',
+        'trash_info': 'The last 20 deleted notes are kept here.',
+        'trash_empty_state': 'The trash is empty.',
+        'trash_restore': 'Restore',
+        'trash_delete': 'Delete',
+        'trash_empty': 'Empty trash',
+        'trash_close': 'Close',
+        'trash_deleted_on': 'Deleted on ',
+        'trash_delete_confirm': 'Permanently delete this note? It cannot be recovered.',
+        'trash_empty_confirm': 'Permanently delete all notes in the trash? They cannot be recovered.',
         'new_group_prompt': 'New group name:',
         'rename_group_prompt': 'New group name:',
         'delete_group_confirm': 'Delete group? Tabs will be moved to "Uncategorized".',
@@ -486,6 +506,7 @@ const mathCategories = {
 // Stato globale dell'applicazione (definito prima di editor.js e main.js per evitare TDZ)
 var tabs = [];
 var groups = [];
+var trash = [];
 var activeTabId = null;
 if (typeof window !== 'undefined') {
     window.tabs = tabs;

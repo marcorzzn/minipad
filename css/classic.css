@@ -859,4 +859,70 @@ body.dark-mode .mp-save-toast {
   letter-spacing: 0.5px;
 }
 
+/* =============================================================
+   Cestino
+   ============================================================= */
+.mp-trash-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  background: none;
+  color: var(--text-color);
+  font: var(--mp-font-sm) var(--mp-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
 
+.mp-trash-btn:hover { background: var(--hover-color); }
+
+.mp-modal.mp-modal-trash { max-width: 560px; }
+
+.mp-trash-note {
+  margin: 0;
+  padding: 8px var(--mp-space-md);
+  color: var(--mp-text-muted);
+  font-size: var(--mp-font-sm);
+}
+
+.mp-trash-list {
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  border-top: 1px solid var(--mp-border-soft);
+}
+
+.mp-trash-empty {
+  padding: 30px 0;
+  text-align: center;
+  color: var(--mp-text-muted);
+}
+
+.mp-trash-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px var(--mp-space-md);
+  border-bottom: 1px solid var(--mp-border-soft);
+}
+
+.mp-trash-info { flex: 1; min-width: 0; }
+
+.mp-trash-name,
+.mp-trash-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp-trash-name { font-weight: 600; }
+
+.mp-trash-text,
+.mp-trash-date {
+  color: var(--mp-text-muted);
+  font-size: var(--mp-font-sm);
+}

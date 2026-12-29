@@ -210,6 +210,7 @@ function deleteNote(e, id) {
     e.stopPropagation();
     if (tabs.length === 1) {
         if (!confirm(getStr('tab_close_confirm'))) return;
+        moveToTrash(tabs[0]);
         tabs[0].content = "";
         tabs[0].name = getStr('tab_untitled');
         tabs[0].isTitleManual = false;
@@ -219,11 +220,94 @@ function deleteNote(e, id) {
         return;
     }
     if (!confirm(getStr('delete_tab_confirm'))) return;
+    const deleted = tabs.find(t => t.id === id);
+    if (deleted) moveToTrash(deleted);
     tabs = tabs.filter(t => t.id !== id);
     _noteHistory.delete(id);
     saveToStorage();
     if (activeTabId === id) switchNote(tabs[tabs.length - 1].id);
     else renderSidebar();
+}
+
+// ===== Trash =====
+const TRASH_LIMIT = 20;
+
+// Le note appena eliminate stanno in cima; le più vecchie oltre il limite escono
+function trimTrash() {
+    trash = [...trash].sort((a, b) => b.deletedAt - a.deletedAt).slice(0, TRASH_LIMIT);
+}
+
+function moveToTrash(tab) {
+    if (!tab.content.trim()) return; // nota vuota: niente da conservare
+    const deletedAt = Math.max(Date.now(), trash.length ? trash[0].deletedAt + 1 : 0);
+    const id = 'trash-' + deletedAt + '-' + Math.random().toString(36).slice(2, 8);
+    trash.push({ ...tab, id, noteId: tab.id, deletedAt });
+    trimTrash();
+}
+
+function restoreFromTrash(trashId) {
+    const item = trash.find(t => t.id === trashId);
+    if (!item) return;
+    const { noteId, deletedAt, ...tab } = item;
+    tab.id = tabs.some(t => t.id === noteId) ? noteId + '_' + deletedAt : noteId;
+    tabs.push(tab);
+    trash = trash.filter(t => t.id !== trashId);
+    releaseOrphanTabs();
+    saveToStorage();
+    switchNote(tab.id);
+}
+
+function deleteFromTrash(trashId) {
+    if (!confirm(getStr('trash_delete_confirm'))) return;
+    trash = trash.filter(t => t.id !== trashId);
+    saveToStorage();
+    renderTrash();
+}
+
+function emptyTrash() {
+    if (trash.length === 0 || !confirm(getStr('trash_empty_confirm'))) return;
+    trash = [];
+    saveToStorage();
+    renderTrash();
+}
+
+function openTrash() {
+    renderTrash();
+    document.getElementById('trash-modal-overlay').classList.add('is-open');
+}
+
+function closeTrash() {
+    document.getElementById('trash-modal-overlay').classList.remove('is-open');
+}
+
+function renderTrash() {
+    const label = document.getElementById('trash-label');
+    if (label) label.textContent = `${getStr('trash')} (${trash.length})`;
+    const list = document.getElementById('trash-list');
+    if (!list) return;
+    list.textContent = '';
+    document.getElementById('trash-empty-btn').disabled = trash.length === 0;
+
+    const add = (parent, tag, className, text) => {
+        const el = document.createElement(tag);
+        el.className = className;
+        el.textContent = text;
+        parent.appendChild(el);
+        return el;
+    };
+    if (trash.length === 0) add(list, 'p', 'mp-trash-empty', getStr('trash_empty_state'));
+    const locale = currentLang === 'it' ? 'it-IT' : 'en-US';
+    trash.forEach(item => {
+        const row = add(list, 'div', 'mp-trash-item', '');
+        const info = add(row, 'div', 'mp-trash-info', '');
+        add(info, 'div', 'mp-trash-name', item.name || getStr('tab_untitled'));
+        add(info, 'div', 'mp-trash-text', item.content.trim().slice(0, 200));
+        add(info, 'div', 'mp-trash-date', getStr('trash_deleted_on') + new Date(item.deletedAt).toLocaleString(locale, {
+            day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+        }));
+        add(row, 'button', 'mp-modal-btn', getStr('trash_restore')).onclick = () => restoreFromTrash(item.id);
+        add(row, 'button', 'mp-modal-btn', getStr('trash_delete')).onclick = () => deleteFromTrash(item.id);
+    });
 }
 
 async function createNote(name, content) {
@@ -300,6 +384,7 @@ function renderSidebar() {
     const searchEl = document.getElementById('sidebar-search');
     const query = searchEl ? searchEl.value.toLowerCase() : '';
     if (!list) return;
+    renderTrash();
     list.innerHTML = '';
 
     // Create uncategorized group
@@ -627,7 +712,7 @@ function handleInput(content) {
 const LOCAL_COPY_PREFIX = 'minipad_copy_';
 let _copyKey = LOCAL_COPY_PREFIX + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
 let _recoveredCopies = {};               // copie già riprese all'avvio: chiave -> testo
-let _base = { tabs: [], groups: [] };    // ultimo stato in comune con l'archivio
+let _base = { tabs: [], groups: [], trash: [] }; // ultimo stato in comune con l'archivio
 let _persisted = _base;                  // ultimo stato scritto da qualche parte
 let _savedAt = 0;
 let _archiveUnreadable = false;
@@ -636,7 +721,8 @@ let _storageChannel = null;
 let _archiveStore = null;
 
 function snapshotState() {
-    return { tabs: tabs.map(t => ({ ...t })), groups: groups.map(g => ({ ...g })) };
+    const copy = list => list.map(x => ({ ...x }));
+    return { tabs: copy(tabs), groups: copy(groups), trash: copy(trash) };
 }
 
 function sameItem(a, b) {
@@ -648,7 +734,7 @@ function sameList(a, b) {
 }
 
 function differsFrom(state) {
-    return !sameList(tabs, state.tabs) || !sameList(groups, state.groups);
+    return !sameList(tabs, state.tabs) || !sameList(groups, state.groups) || !sameList(trash, state.trash);
 }
 
 /**
@@ -689,10 +775,11 @@ function hasArchive() {
     return false;
 }
 
-const ARCHIVE_KEYS = ['minipad_tabs', 'minipad_groups', 'minipad_saved_at'];
+const ARCHIVE_KEYS = ['minipad_tabs', 'minipad_groups', 'minipad_trash', 'minipad_saved_at'];
 
-function toArchive([t, g, savedAt]) {
-    return { tabs: Array.isArray(t) ? t : [], groups: Array.isArray(g) ? g : [], savedAt: savedAt || 0 };
+function toArchive([t, g, bin, savedAt]) {
+    const list = x => Array.isArray(x) ? x : [];
+    return { tabs: list(t), groups: list(g), trash: list(bin), savedAt: savedAt || 0 };
 }
 
 async function readArchive() {
@@ -702,12 +789,14 @@ async function readArchive() {
 /** Porta in questa finestra ciò che le altre hanno scritto nell'archivio. */
 function absorbArchive(archive) {
     if (archive.tabs.length === 0) return; // archivio svuotato da fuori: teniamo le note aperte
-    const theirs = { tabs: archive.tabs, groups: archive.groups };
+    const theirs = { tabs: archive.tabs, groups: archive.groups, trash: archive.trash };
     const before = tabs.find(t => t.id === activeTabId);
     const previous = snapshotState();
     const merged = mergeLists(_base.tabs, tabs, theirs.tabs);
     if (merged.length > 0) tabs = merged;
     groups = mergeLists(_base.groups, groups, theirs.groups);
+    trash = mergeLists(_base.trash, trash, theirs.trash);
+    trimTrash();
     releaseOrphanTabs();
     _base = theirs;
     _savedAt = archive.savedAt;
@@ -739,7 +828,7 @@ async function writeArchive() {
                 absorbArchive(toArchive(requests.map(r => r.result)));
                 state = snapshotState();
                 savedAt = Math.max(Date.now(), _savedAt + 1);
-                [state.tabs, state.groups, savedAt].forEach((value, i) => store.put(value, ARCHIVE_KEYS[i]));
+                [state.tabs, state.groups, state.trash, savedAt].forEach((value, i) => store.put(value, ARCHIVE_KEYS[i]));
             } catch (e) {
                 reject(e);
                 tx.abort();
@@ -753,22 +842,25 @@ async function writeArchive() {
 /** Scrittura immediata in localStorage: funziona anche mentre la pagina si chiude. */
 function writeLocalCopy() {
     const state = snapshotState();
-    const data = JSON.stringify({
+    const copy = {
         base: _archiveUnreadable ? null : _savedAt, // null: da unire, mai da sostituire
         savedAt: Date.now(),
         ...state
-    });
-    // Se manca spazio per una copia nuova si riscrive una di quelle già riprese
-    for (const key of [_copyKey, ...Object.keys(_recoveredCopies)]) {
-        try {
-            localStorage.setItem(key, data);
-            _copyKey = key;
-            delete _recoveredCopies[key];
-            _persisted = state;
-            dropRecoveredCopies();
-            return true;
-        } catch (e) {
-            console.error("Copia locale fallita", e);
+    };
+    // Se manca spazio per una copia nuova si riscrive una di quelle già riprese,
+    // e come ultima risorsa si salvano le note aperte senza il cestino
+    for (const data of [copy, { ...copy, trash: undefined }].map(c => JSON.stringify(c))) {
+        for (const key of [_copyKey, ...Object.keys(_recoveredCopies)]) {
+            try {
+                localStorage.setItem(key, data);
+                _copyKey = key;
+                delete _recoveredCopies[key];
+                _persisted = state;
+                dropRecoveredCopies();
+                return true;
+            } catch (e) {
+                console.error("Copia locale fallita", e);
+            }
         }
     }
     return false;
@@ -897,29 +989,33 @@ async function loadFromStorage() {
         return;
     }
 
-    _base = _persisted = { tabs: archive.tabs, groups: archive.groups };
+    _base = _persisted = { tabs: archive.tabs, groups: archive.groups, trash: archive.trash };
     _savedAt = archive.savedAt;
     let current = {
         tabs: archive.tabs.length ? archive.tabs : readLegacyList('minipad_tabs'),
-        groups: archive.groups.length ? archive.groups : readLegacyList('minipad_groups')
+        groups: archive.groups.length ? archive.groups : readLegacyList('minipad_groups'),
+        trash: archive.trash
     };
 
     // Una copia nata da questo stesso archivio lo aggiorna; le altre si uniscono senza cancellare nulla
     let replaced = false;
     readLocalCopies().forEach(copy => {
         if (!replaced && copy.base === archive.savedAt && copy.tabs.length > 0) {
-            current = { tabs: copy.tabs, groups: copy.groups };
+            current = { tabs: copy.tabs, groups: copy.groups, trash: copy.trash || current.trash };
             replaced = true;
         } else {
             current = {
                 tabs: mergeLists([], current.tabs, copy.tabs),
-                groups: mergeLists([], current.groups, copy.groups)
+                groups: mergeLists([], current.groups, copy.groups),
+                trash: mergeLists([], current.trash, copy.trash || [])
             };
         }
         _recoveredCopies[copy.key] = copy.raw;
     });
     tabs = current.tabs.map(t => ({ ...t }));
     groups = current.groups.map(g => ({ ...g }));
+    trash = current.trash.map(t => ({ ...t }));
+    trimTrash();
 
     // Migration: ensure all tabs have required fields
     tabs.forEach(tab => {
