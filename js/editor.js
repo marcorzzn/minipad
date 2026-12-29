@@ -31,7 +31,7 @@ function initEasyMDE(initialContent = '') {
 
     // CodeMirror usa Ctrl+U per annullare la selezione: qui sottolinea, come dice il pulsante
     const underline = () => insertMarkdown('<u>', '</u>');
-    easyMDE.codemirror.addKeyMap({ 'Ctrl-U': underline, 'Cmd-U': underline });
+    easyMDE.codemirror.addKeyMap({ 'Ctrl-U': underline, 'Cmd-U': underline, Enter: continueList });
 
     easyMDE.codemirror.on('beforeChange', trackVersion);
 
@@ -47,6 +47,56 @@ function initEasyMDE(initialContent = '') {
 
     // Setup paste handler for LaTeX
     setupPasteHandler();
+}
+
+// ===== Elenchi =====
+const LIST_LINE = /^((?:[ \t]|>)*)([-*+]|(\d{1,9})([.)]))([ \t]+)(\[[ xX]\](?:[ \t]+|$))?(.*)$/;
+
+/** La riga è dentro una formula $$ ... $$? Si guarda dal titolo precedente in poi. */
+function insideMath(cm, line) {
+    let open = false;
+    for (let i = line - 1; i >= 0 && i > line - 200; i--) {
+        const text = cm.getLine(i);
+        if (/^#{1,6}\s/.test(text)) break;
+        if (text.split('$$').length % 2 === 0) open = !open;
+    }
+    return open;
+}
+
+/**
+ * Invio in un elenco. EasyMDE continua già gli elenchi semplici: qui solo i casi che sbaglia
+ * (caselle numerate o con la X maiuscola, elenchi citati, voci annidate vuote, formule).
+ */
+function continueList(cm) {
+    const pass = cm.constructor.Pass;
+    const { line, ch } = cm.getCursor();
+    const text = cm.getLine(line);
+    const m = cm.listSelections().length === 1 && !cm.somethingSelected() && text.length < 5000 && text.match(LIST_LINE);
+    if (!m) return pass;
+    const [, indent, marker, num, dot, space, task, rest] = m;
+    if (ch < text.length - rest.length) return pass;
+    if (cm.constructor.innerMode(cm.getMode(), cm.getStateAfter(line)).state.fencedEndRE) return pass;
+    if (insideMath(cm, line)) return cm.replaceSelection('\n');
+
+    if (!rest.trim()) {
+        // Voce annidata vuota: torna al livello sopra, come nei programmi di scrittura
+        const width = s => s.replace(/\t/g, '    ').length;
+        if (!indent || indent.includes('>')) return pass;
+        for (let i = line - 1; i >= 0 && i > line - 200; i--) {
+            const up = cm.getLine(i).match(LIST_LINE);
+            if (!up || width(up[1]) >= width(indent)) continue;
+            const next = up[1] + (up[3] ? (+up[3] + 1) + up[4] : up[2]) + up[5] + (up[6] ? '[ ] ' : '');
+            return cm.replaceRange(next, { line, ch: 0 }, { line, ch: text.length });
+        }
+        return pass;
+    }
+
+    const quoted = indent.includes('>');
+    if (!quoted && !(task && (num || /X/.test(task)))) return pass;
+    cm.operation(() => {
+        cm.execCommand('newlineAndIndentContinueMarkdownList'); // rinumera anche le voci dopo
+        cm.replaceSelection((quoted ? (num ? (+num + 1) + dot : marker) + space : '') + (task ? '[ ] ' : ''));
+    });
 }
 
 function getEditorContent() {

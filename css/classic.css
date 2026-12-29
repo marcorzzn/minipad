@@ -918,3 +918,6 @@ body.dark-mode[data-theme="sepia"] { --mp-accent-text: #000000; --mp-accent: var
 html[lang="en"] #preview-content .page-break::before { content: 'Page break'; }
 html[lang="en"] .mp-print-sheet-content.h1-break-active h1:not(:first-of-type)::before { content: 'New page (H1)'; }
 html[lang="en"] .page-break::after { content: 'Page break (print)'; }
+
+/* Caselle dell'anteprima: si spuntano con un clic */
+#preview-content input.mp-task { width: 15px; height: 15px; vertical-align: -2px; cursor: pointer; }

@@ -77,6 +77,9 @@ window.MiniPadPreview = (function () {
           }
           return false;
         },
+        checkbox({ checked }) {
+          return `<input class="mp-task" type="checkbox" disabled=""${checked ? ' checked=""' : ''}>`;
+        },
         heading(token) {
           return `<h${token.depth} data-slug="${escapeHtml(slugOf(token.text))}">${this.parser.parseInline(token.tokens)}</h${token.depth}>\n`;
         }
@@ -393,7 +396,65 @@ window.MiniPadPreview = (function () {
     chunk.rendered = true;
     chunk.el.innerHTML = renderToHTML(chunk.text);
     chunk.el.style.minHeight = '';
+    // Solo qui le caselle si possono spuntare: in stampa e nelle esportazioni restano ferme
+    chunk.el.querySelectorAll('input.mp-task').forEach(box => {
+      box.disabled = false;
+      box.setAttribute('aria-label', box.parentElement.textContent.trim().split('\n')[0].slice(0, 100));
+    });
     runMermaid(chunk.el);
+  }
+
+  /* =====================================================================
+     CASELLE "- [ ]" CLICCABILI
+     ===================================================================== */
+  const TASK = /^((?:[ \t]|>)*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)+\[)([ xX])\](?=\s)/;
+
+  function taskStates(markdown) {
+    const box = document.createElement('template');
+    box.innerHTML = renderToHTML(markdown);
+    return Array.from(box.content.querySelectorAll('input.mp-task'), b => b.hasAttribute('checked'));
+  }
+
+  /**
+   * Scrive nella nota la casella appena cliccata. Cambia un solo carattere, e solo se rifacendo
+   * il blocco risulta cambiata quella casella e nessun'altra (una riga uguale può stare nel codice).
+   */
+  function toggleTask(box) {
+    if (_debounceTimer) updatePreviewWithContent(getEditorContent()); // testo appena scritto
+    const holder = box.closest('#preview-content > div');
+    const chunk = holder && holder._mpChunk;
+    const cm = typeof easyMDE !== 'undefined' && easyMDE ? easyMDE.codemirror : null;
+    if (!chunk || !cm) return false;
+
+    const n = Array.from(holder.querySelectorAll('input.mp-task')).indexOf(box);
+    const before = taskStates(chunk.text);
+    const lines = chunk.text.split('\n');
+    const found = [];
+    for (let i = 0; i < chunk.lines; i++) {
+      const m = lines[i].length < LONG_LINE && lines[i].match(TASK);
+      if (m && cm.getLine(chunk.line + i) === lines[i]) found.push({ i, ch: m[1].length, mark: m[2] === ' ' ? 'x' : ' ' });
+    }
+    if (found[n]) found.unshift(found.splice(n, 1)[0]); // di solito è lei
+    for (const { i, ch, mark } of found) {
+      const line = lines[i].slice(0, ch) + mark + lines[i].slice(ch + 1);
+      const text = [...lines.slice(0, i), line, ...lines.slice(i + 1)].join('\n');
+      const after = taskStates(text);
+      if (after.length !== before.length || !after.every((on, k) => (on !== before[k]) === (k === n))) continue;
+      chunk.text = text; // il blocco è già giusto: non va ridisegnato
+      box.checked = after[n];
+      box.toggleAttribute('checked', after[n]);
+      cm.replaceRange(mark, { line: chunk.line + i, ch }, { line: chunk.line + i, ch: ch + 1 });
+      return true;
+    }
+    return false;
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('change', (e) => {
+      const box = e.target;
+      if (!box.matches || !box.matches('#preview-content input.mp-task')) return;
+      if (!toggleTask(box)) box.checked = box.hasAttribute('checked');
+    });
   }
 
   function emptyChunk(chunk) {

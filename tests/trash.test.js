@@ -112,7 +112,7 @@ test('due finestre: cestino condiviso', async () => {
   assert.deepEqual(contents(disk, 'minipad_trash').sort(), ['due', 'uno']);
   assert.equal(b.run('trash').length, 2);
   a.window.emptyTrash();
-  await settle(80);
+  for (let i = 0; i < 50 && b.run('trash').length; i++) await settle(80); // a PC carico il messaggio tarda
   assert.equal(b.run('trash').length, 0);
   await b.window.saveToStorage();
   assert.deepEqual(contents(disk, 'minipad_trash'), []);

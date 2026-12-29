@@ -12,7 +12,7 @@ minipad è un editor di testo per appunti in Markdown, con formule LaTeX e diagr
 
 ### Scrivere
 
-L'editor e l'anteprima stanno affiancati e scorrono insieme; si può anche tenere solo uno dei due. Le formule si scrivono tra `$` o `$$`, a mano o scegliendole da un pannello di simboli con ricerca. Un prezzo come `$5` resta un prezzo. I diagrammi si scrivono in un blocco `mermaid`, oppure partono da un modello già pronto, e possono contenere formule.
+L'editor e l'anteprima stanno affiancati e scorrono insieme; si può anche tenere solo uno dei due. Le formule si scrivono tra `$` o `$$`, a mano o scegliendole da un pannello di simboli con ricerca. Un prezzo come `$5` resta un prezzo. I diagrammi si scrivono in un blocco `mermaid`, oppure partono da un modello già pronto, e possono contenere formule. Gli elenchi continuano da soli con Invio, e le caselle `- [ ]` si spuntano con un clic nell'anteprima.
 
 Il testo incollato da ChatGPT, Claude, Gemini, DeepSeek o Wikipedia diventa Markdown con le formule in LaTeX. Una conversazione lunga si può dividere in domande e risposte, con un indice laterale per ritrovarle. Nell'altra direzione, le formule copiate dall'anteprima tornano LaTeX.
 
@@ -53,7 +53,7 @@ minipad is a text editor for Markdown notes, with LaTeX formulas and Mermaid dia
 
 ### Writing
 
-The editor and the preview sit side by side and scroll together; you can also keep just one of them. Formulas go between `$` or `$$`, typed by hand or picked from a searchable symbol panel. A price such as `$5` stays a price. Diagrams are written in a `mermaid` block, or started from a template, and can contain formulas.
+The editor and the preview sit side by side and scroll together; you can also keep just one of them. Formulas go between `$` or `$$`, typed by hand or picked from a searchable symbol panel. A price such as `$5` stays a price. Diagrams are written in a `mermaid` block, or started from a template, and can contain formulas. Lists continue by themselves when you press Enter, and `- [ ]` checkboxes can be ticked with a click in the preview.
 
 Text pasted from ChatGPT, Claude, Gemini, DeepSeek or Wikipedia becomes Markdown with LaTeX formulas. A long conversation can be split into questions and answers, with a side index to find them again. In the other direction, formulas copied from the preview turn back into LaTeX.
 
