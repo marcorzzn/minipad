@@ -2,6 +2,22 @@
 
 Tutte le modifiche significative a questo progetto sono documentate in questo file.
 
+## [v1.6.1] - 2026-12-29
+
+### Interfaccia
+
+- Menù, barre e finestre hanno un solo stile, senza emoji, e seguono tutti i temi (anche seppia e hacker).
+- **Corretti**:
+  - In "Indicizza conversazione AI" una parte del testo finiva sotto il riquadro.
+  - Il pannello con l'indice della chat era staccato dalla barra.
+  - Sul telefono i pulsanti della finestra di stampa erano tagliati.
+  - Con il sistema in modalità scura e minipad chiaro, la barra e i diagrammi restavano scuri.
+
+### Italiano e inglese
+
+- Tutta l'interfaccia segue la lingua scelta: barra, menù, finestre, avvisi, categorie delle formule, modelli di diagramma, stampa e date. Il testo delle note non viene mai tradotto.
+- Nomi più chiari in italiano, senza parole inglesi mescolate; corretti singolari e plurali ("1 turno", "1 sostituzione effettuata").
+
 ## [v1.6.0] - 2026-12-29
 
 ### Le note non si perdono

@@ -1,5 +1,5 @@
 /**
- * MiniPad Chat Indexer v1.6.0
+ * MiniPad Chat Indexer v1.6.1
  *
  * Obiettivo: incollare in MiniPad un'intera conversazione con un LLM (copiata "grezza" dalla
  * pagina con Ctrl+A / Ctrl+C, oppure trascritta) e ritrovare subito ogni domanda e ogni sezione

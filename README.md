@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://marcorzzn.github.io/minipad/"><img src="https://img.shields.io/badge/Web_App-Live_Demo-success?style=flat-square&logo=googlechrome&logoColor=white" alt="Live Demo"></a>
-  <a href="https://github.com/marcorzzn/minipad/releases/tag/v1.6.0"><img src="https://img.shields.io/badge/Release-v1.6.0-blue.svg?style=flat-square" alt="Release"></a>
+  <a href="https://github.com/marcorzzn/minipad/releases/tag/v1.6.1"><img src="https://img.shields.io/badge/Release-v1.6.1-blue.svg?style=flat-square" alt="Release"></a>
   <img src="https://img.shields.io/badge/License-MIT-green.svg?style=flat-square" alt="License">
   <img src="https://img.shields.io/badge/PWA-Ready-orange.svg?style=flat-square" alt="PWA">
   <img src="https://img.shields.io/badge/Privacy-100%25_Local-purple.svg?style=flat-square" alt="Privacy First">
@@ -21,16 +21,18 @@
 
 ## ✨ Funzionalità Principali / Main Features
 
+- 🌍 **Italiano e inglese**: tutta l'interfaccia segue la lingua scelta, il testo delle note resta com'è.
+
 - 🖨️ **Suite Avanzata di Impaginazione, Stampa & PDF A4**:
-  - **Personalizzazione completa del layout**: scelta di margini foglio (*Stretti 10mm*, *Normali 15mm*, *Ampi 25mm*, *Minimi 6mm*), orientamento (*Verticale/Orizzontale*), font di stampa (*Moderno Sans-serif*, *Classico Serif*, *Monospazio Tecnico*), dimensione carattere e interlinea (*Compatta*, *Standard*, *Ampia*).
-  - **Stili di documento**: *Pulito con accenti*, *Accademico B&W* (ideale per stampa laser su carta senza spreco di inchiostro), *Editoriale Formale*.
+  - **Personalizzazione completa del layout**: scelta di margini foglio (*Stretti 10mm*, *Normali 15mm*, *Ampi 25mm*, *Minimi 6mm*), orientamento (*Verticale/Orizzontale*), font di stampa (*Moderno*, *Classico*, *Monospazio*), dimensione carattere e interlinea (*Compatta*, *Standard*, *Ampia*).
+  - **Stili di documento**: *Pulito con accenti*, *Accademico in bianco e nero* (ideale per stampa laser su carta senza spreco di inchiostro), *Editoriale Formale*.
   - **Regole anti-spezzamento intelligenti**: evita il troncamento a metà pagina di elementi delle liste (`li`), tabelle (`tr`), blocchi di codice (`pre`), formule matematiche KaTeX (`.katex-display`), citazioni (`blockquote`) e diagrammi Mermaid.
   - **Intestazioni & piè di pagina dinamici**: opzione per mostrare titolo in alto e data/ora precisa di generazione in basso.
-  - **Supporto universale salto pagina**: sintassi flessibile (`\pagebreak`, `<!-- pagebreak -->`, `---pagebreak---`, `<div class="page-break"></div>`) con visualizzatore visivo tratteggiato `✂ Salto Pagina (A4)` in anteprima live per verificare la divisione foglio prima di stampare.
-  - **Doppio canale di output**: *Stampa / Salva PDF Vettoriale* ad altissima definizione tipografica oppure *Scarica PDF Diretto* in un clic.
+  - **Supporto universale salto pagina**: sintassi flessibile (`\pagebreak`, `<!-- pagebreak -->`, `---pagebreak---`, `<div class="page-break"></div>`) con visualizzatore visivo tratteggiato "Salto pagina" in anteprima live per verificare la divisione foglio prima di stampare.
+  - **Doppio canale di output**: *Stampa / Salva PDF* ad altissima definizione tipografica oppure *Scarica PDF* in un clic.
 
 - 📊 **Modale Centrale Diagrammi Mermaid Integrato**:
-  - Finestra modale centrale in stile classico (*Mac Classic* + *Windows 32 Classic*) con 7 categorie pronte (*Flowchart*, *Sequence*, *Class*, *State*, *Pie*, *Mindmap*, *Git Graph*).
+  - Finestra modale centrale in stile classico (*Mac Classic* + *Windows 32 Classic*) con 7 categorie pronte (*Flusso*, *Sequenza*, *Classi*, *Stati*, *Torta*, *Mappa mentale*, *Git*).
   - Galleria di template predefiniti per avviare rapidamente qualsiasi schema.
   - Editor di codice integrato con anteprima live in tempo reale (debounced a 250ms), supporto tema scuro automatico e inserimento diretto al cursore in EasyMDE/CodeMirror.
 
@@ -41,7 +43,7 @@
 
 - 🖥️ **Design classico (Mac Classic + Windows 32 Classic) e Toolbar Fluida**:
   - Toolbar superiore a larghezza piena auto-adattiva (`100%`) senza spazi vuoti sui display widescreen.
-  - Icone dedicate per l'esploratore di Schede & Gruppi (`#i-tabs-sidebar`) e pulsante di salvataggio rapido (`💾`) accessibile direttamente accanto a `File`.
+  - Icone dedicate per l'esploratore di Schede & Gruppi (`#i-tabs-sidebar`) e pulsante di salvataggio rapido accessibile direttamente accanto a `File`.
 
 - 💬 **Indice per le chat con gli LLM**:
   - Per ritrovare una domanda o una risposta in una conversazione lunga senza rileggerla tutta: apri la chat, premi `Ctrl+A` e `Ctrl+C`, incolla in MiniPad.
