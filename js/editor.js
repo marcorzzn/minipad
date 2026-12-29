@@ -29,6 +29,8 @@ function initEasyMDE(initialContent = '') {
         }
     };
 
+    easyMDE.codemirror.on('beforeChange', trackVersion);
+
     // Listen for content changes
     easyMDE.codemirror.on('change', (cm, change) => {
         foldPhotos(cm, change);
@@ -107,6 +109,272 @@ function refreshOpenNote(tab) {
     cm.scrollTo(scroll.left, scroll.top);
     updatePreviewWithContent(tab.content);
     updateStats();
+}
+
+// ===== Versioni precedenti =====
+// Ogni nota ha la sua cronologia, in un database a parte: scriverla non fa aspettare le note.
+// Si conserva il testo com'era prima della prima modifica, ogni 10 minuti di scrittura
+// e prima di ogni cancellazione grossa.
+// Chiavi: "<id nota>" -> { versions, photos: { impronta: caratteri } }; "<id nota>/photo/<impronta>" -> foto
+const VERSIONS_LIMIT = 30;
+const VERSIONS_MAX_SIZE = 100000000;  // caratteri per nota
+const VERSION_EVERY = 10 * 60000;
+const BIG_DELETE = 100;               // caratteri
+const ORPHAN_DAYS = 30;
+const _lastVersion = new Map();       // nota -> ora dell'ultima versione in questa sessione
+let _erasing = null;                  // cancellazioni piccole una dopo l'altra: { id, name, content, size }
+let _versionQueue = Promise.resolve();
+let _versionStore = null;
+
+/** Prima di ogni modifica dell'utente decide se il testo attuale va conservato. */
+function trackVersion(cm, change) {
+    if (_loadingNote) return;
+    const tab = tabs.find(t => t.id === _editorNoteId);
+    if (!tab) return;
+    const { from, to } = change;
+    const removed = from.line === to.line ? to.ch - from.ch : cm.getRange(from, to).length;
+
+    if (removed >= BIG_DELETE || change.origin === 'setValue' ||
+        Date.now() - (_lastVersion.get(tab.id) || 0) >= VERSION_EVERY) {
+        syncOpenNote();
+        _erasing = null;
+        keepVersion(tab.id, tab.name, tab.content);
+    } else if (removed > 0) {
+        if (!_erasing || _erasing.id !== tab.id) _erasing = { id: tab.id, name: tab.name, content: tab.content, size: 0 };
+        _erasing.size += removed;
+        if (_erasing.size >= BIG_DELETE) {
+            keepVersion(_erasing.id, _erasing.name, _erasing.content);
+            _erasing = null;
+        }
+    } else {
+        _erasing = null;
+    }
+}
+
+function keepVersion(noteId, name, content) {
+    _lastVersion.set(noteId, Date.now());
+    if (!content.trim()) return;
+    _versionQueue = _versionQueue.then(async () => {
+        try {
+            // Le versioni non devono togliere spazio alle note
+            const space = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
+            if (space && space.quota && space.usage / space.quota > 0.8) return;
+            await addVersion(noteId, name, content);
+        } catch (e) {
+            console.warn("Versione non conservata", e);
+        }
+    });
+}
+
+/** Una transazione sulle cronologie; work riceve l'archivio e una lettura con risposta. */
+async function onVersions(work) {
+    if (!hasArchive()) return;
+    if (!_versionStore) _versionStore = idbKeyval.createStore('minipad-versions', 'versions');
+    await _versionStore('readwrite', store => new Promise((resolve, reject) => {
+        const tx = store.transaction;
+        tx.oncomplete = resolve;
+        tx.onabort = tx.onerror = () => reject(tx.error || new Error('transazione annullata'));
+        work(store, (request, then) => {
+            request.onsuccess = () => {
+                try { then(request.result); } catch (e) { reject(e); tx.abort(); }
+            };
+        });
+    }));
+}
+
+const photoStoreKey = (noteId, key) => noteId + '/photo/' + key;
+
+/** Impronta di tutta la foto: due foto quasi uguali non devono confondersi. */
+function photoHash(data) {
+    let a = 0x811c9dc5, b = 0x1b873593;
+    for (let i = 0; i < data.length; i++) {
+        const c = data.charCodeAt(i);
+        a = Math.imul(a ^ c, 0x01000193);
+        b = Math.imul(b + c, 0x5bd1e995) ^ (b >>> 15);
+    }
+    return data.length + '-' + (a >>> 0) + '-' + (b >>> 0);
+}
+
+let _hashed = new Map(); // impronta veloce -> { data, key }: le foto dell'ultimo testo esaminato
+
+/** Testo con un riferimento al posto di ogni foto, e le foto a parte. Tra una foto e l'altra si può scrivere. */
+async function splitPhotos(content) {
+    const found = [];
+    const marked = MiniPadPreview.replacePhotos(content, data => { found.push(data); return PHOTO_REF + '-;'; });
+    const photos = new Map(), hashed = new Map(), keys = [];
+    for (const data of found) {
+        const quick = photoKey(data);
+        const known = _hashed.get(quick);
+        let key;
+        if (known && known.data === data) {
+            key = known.key;
+        } else {
+            key = photoHash(data);
+            await new Promise(resolve => setTimeout(resolve, 0));
+        }
+        hashed.set(quick, { data, key });
+        photos.set(key, data);
+        keys.push(key);
+    }
+    _hashed = hashed;
+    let i = 0;
+    const text = found.length ? marked.split(PHOTO_REF + '-;').map(part => part + (i < keys.length ? PHOTO_REF + keys[i++] + ';' : '')).join('') : marked;
+    return { text, photos };
+}
+
+const photoKeysIn = text => (text.match(PHOTO_REFS) || []).map(ref => ref.slice(PHOTO_REF.length, -1));
+
+async function addVersion(noteId, name, content) {
+    const { text, photos } = await splitPhotos(content);
+    await onVersions((store, read) => read(store.get(noteId), record => {
+        const old = record || { versions: [], photos: {} };
+        const last = old.versions[old.versions.length - 1];
+        if (last && last.content === text) return;
+        const now = Date.now();
+        let versions = thinVersions([...old.versions, { at: now, name, content: text }], now);
+
+        let used;
+        const size = () => {
+            used = {};
+            versions.forEach(v => photoKeysIn(v.content).forEach(key => {
+                used[key] = photos.has(key) ? photos.get(key).length : old.photos[key];
+            }));
+            return versions.reduce((n, v) => n + v.content.length, 0) +
+                Object.values(used).reduce((n, x) => n + (x || 0), 0);
+        };
+        while (size() > VERSIONS_MAX_SIZE && versions.length > 1) versions = versions.slice(1);
+
+        // Si scrivono solo le foto nuove e si tolgono quelle che nessuna versione usa più
+        photos.forEach((data, key) => {
+            if (key in used && !(key in old.photos)) store.put(data, photoStoreKey(noteId, key));
+        });
+        Object.keys(old.photos).forEach(key => { if (!(key in used)) store.delete(photoStoreKey(noteId, key)); });
+        store.put({ versions, photos: used }, noteId);
+    }));
+}
+
+/** Oltre il limite toglie le versioni più ravvicinate: restano fitte le recenti, rade le vecchie. */
+function thinVersions(versions, now) {
+    const list = [...versions];
+    while (list.length > VERSIONS_LIMIT) {
+        let drop = 1, least = Infinity;
+        for (let i = 1; i < list.length - 5; i++) {
+            const gap = (list[i + 1].at - list[i - 1].at) / (now - list[i].at + 1);
+            if (gap < least) { least = gap; drop = i; }
+        }
+        list.splice(drop, 1);
+    }
+    return list;
+}
+
+async function readVersions(noteId) {
+    let record;
+    await onVersions((store, read) => read(store.get(noteId), result => { record = result; }));
+    return record || { versions: [], photos: {} };
+}
+
+/** Il testo completo di una versione, con le sue foto. */
+async function versionText(noteId, version) {
+    const photos = new Map();
+    const keys = photoKeysIn(version.content);
+    if (keys.length) await onVersions((store, read) => keys.forEach(key =>
+        read(store.get(photoStoreKey(noteId, key)), data => { if (data) photos.set(key, data); })));
+    return restorePhotos(version.content, photos);
+}
+
+/** Eliminazione definitiva: se nessun'altra copia della nota la usa, sparisce anche la cronologia. */
+function dropVersions(noteIds) {
+    const gone = noteIds.filter(id => !tabs.some(t => t.id === id) && !trash.some(t => t.noteId === id));
+    if (gone.length) removeVersions(() => gone);
+}
+
+/** Cronologie di note che non esistono più, lasciate in pace per 30 giorni. */
+function dropOrphanVersions() {
+    const known = new Set([...tabs.map(t => t.id), ...trash.map(t => t.noteId)]);
+    removeVersions(ids => ids.filter(id => !known.has(id)), Date.now() - ORPHAN_DAYS * 86400000);
+}
+
+function removeVersions(choose, olderThan = Infinity) {
+    _versionQueue = _versionQueue.then(async () => {
+        try {
+            await onVersions((store, read) => read(store.getAllKeys(), keys => {
+                const ids = keys.filter(k => !String(k).includes('/photo/'));
+                choose(ids).forEach(id => read(store.get(id), record => {
+                    const list = (record && record.versions) || [];
+                    if (list.length && list[list.length - 1].at >= olderThan) return;
+                    keys.filter(k => k === id || String(k).startsWith(id + '/photo/')).forEach(k => store.delete(k));
+                }));
+            }));
+        } catch (e) {
+            console.warn("Cronologia non eliminata", e);
+        }
+    });
+}
+
+async function openVersions() {
+    const tab = tabs.find(t => t.id === _editorNoteId);
+    if (!tab) return;
+    syncOpenNote();
+    const list = document.getElementById('versions-list');
+    list.textContent = '';
+    document.getElementById('versions-modal-overlay').classList.add('is-open');
+    let record, current;
+    try {
+        current = (await splitPhotos(tab.content)).text;
+        record = await withTimeout(_versionQueue.then(() => readVersions(tab.id)), ARCHIVE_TIMEOUT);
+    } catch (e) {
+        console.warn("Versioni non lette", e);
+    }
+    if (tab.id !== _editorNoteId) return;
+    renderVersions(list, tab, record, current);
+}
+
+function closeVersions() {
+    document.getElementById('versions-modal-overlay').classList.remove('is-open');
+}
+
+function renderVersions(list, tab, record, current) {
+    const add = (parent, tag, className, text) => {
+        const el = document.createElement(tag);
+        el.className = className;
+        el.textContent = text;
+        parent.appendChild(el);
+        return el;
+    };
+    list.textContent = '';
+    if (!record || !record.versions.length) {
+        add(list, 'p', 'mp-trash-empty', getStr(record ? 'versions_none' : 'versions_unreadable'));
+        return;
+    }
+    const locale = currentLang === 'it' ? 'it-IT' : 'en-US';
+    const now = new Set(current.split('\n').map(l => l.trim()));
+    [...record.versions].reverse().forEach(version => {
+        // Si mostra ciò che serve per riconoscerla: le righe che adesso non ci sono
+        const missing = version.content.split('\n').map(l => l.trim()).filter(l => l && !now.has(l));
+        const text = missing.join(' ').replace(PHOTO_REFS, '[' + getStr('photo') + ']').slice(0, 300);
+        const row = add(list, 'div', 'mp-trash-item', '');
+        const info = add(row, 'div', 'mp-trash-info', '');
+        add(info, 'div', 'mp-trash-name', new Date(version.at).toLocaleString(locale, {
+            day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+        }));
+        add(info, 'div', 'mp-version-text', text || getStr('versions_same'));
+        const use = action => async () => {
+            try {
+                const text = await withTimeout(versionText(tab.id, version), ARCHIVE_TIMEOUT * 4);
+                closeVersions();
+                action(text);
+            } catch (e) {
+                console.warn("Versione non letta", e);
+                alert(getStr('versions_unreadable'));
+            }
+        };
+        add(row, 'button', 'mp-modal-btn', getStr('trash_restore')).onclick = use(text => {
+            if (tab.id !== _editorNoteId) return;
+            setEditorContent(text); // il testo di adesso diventa a sua volta una versione
+            saveToStorage();
+        });
+        add(row, 'button', 'mp-modal-btn', getStr('versions_open')).onclick = use(text => createNote(version.name, text));
+    });
 }
 
 // ===== Scroll Sync =====
@@ -288,14 +556,18 @@ function restoreFromTrash(trashId) {
 
 function deleteFromTrash(trashId) {
     if (!confirm(getStr('trash_delete_confirm'))) return;
+    const gone = trash.filter(t => t.id === trashId).map(t => t.noteId);
     trash = trash.filter(t => t.id !== trashId);
+    dropVersions(gone);
     saveToStorage();
     renderTrash();
 }
 
 function emptyTrash() {
     if (trash.length === 0 || !confirm(getStr('trash_empty_confirm'))) return;
+    const gone = trash.map(t => t.noteId);
     trash = [];
+    dropVersions(gone);
     saveToStorage();
     renderTrash();
 }
@@ -881,10 +1153,14 @@ function absorbArchive(archive) {
  * Legge, unisce e scrive in un'unica transazione: due finestre che salvano nello stesso
  * istante si mettono in fila e nessuna cancella le modifiche dell'altra.
  */
-async function writeArchive() {
+function archiveStore() {
     if (!_archiveStore) _archiveStore = idbKeyval.createStore('keyval-store', 'keyval'); // archivio predefinito di idb-keyval
+    return _archiveStore;
+}
+
+async function writeArchive() {
     let state, savedAt;
-    await _archiveStore('readwrite', store => new Promise((resolve, reject) => {
+    await archiveStore()('readwrite', store => new Promise((resolve, reject) => {
         const tx = store.transaction;
         tx.oncomplete = resolve;
         tx.onabort = tx.onerror = () => reject(tx.error || new Error('transazione annullata'));
@@ -916,6 +1192,19 @@ async function writeArchive() {
 }
 
 const PHOTO_REF = 'data:minipad/photo,';
+const PHOTO_REFS = /data:minipad\/photo,[\d-]+;/g;
+
+/** Sostituisce le foto già presenti in photos con un riferimento breve. */
+function lightenPhotos(text, photos) {
+    return MiniPadPreview.replacePhotos(text, data => {
+        const key = photoKey(data);
+        return photos.get(key) === data ? PHOTO_REF + key + ';' : data;
+    });
+}
+
+function restorePhotos(text, photos) {
+    return text.replace(PHOTO_REFS, ref => photos.get(ref.slice(PHOTO_REF.length, -1)) || ref);
+}
 
 function photoKey(data) {
     let h = data.length;
@@ -942,10 +1231,7 @@ function writeLocalCopy() {
     };
     // Le foto già in archivio non si ricopiano: basta un riferimento
     const archived = photosOf([..._base.tabs, ..._base.trash]);
-    const light = list => list.map(x => ({ ...x, content: MiniPadPreview.replacePhotos(x.content, data => {
-        const key = photoKey(data);
-        return archived.get(key) === data ? PHOTO_REF + key + ';' : data;
-    }) }));
+    const light = list => list.map(x => ({ ...x, content: lightenPhotos(x.content, archived) }));
     const copy = {
         base: _archiveUnreadable ? null : _savedAt, // null: da unire, mai da sostituire
         savedAt: Date.now(),
@@ -1132,7 +1418,7 @@ async function loadFromStorage() {
     const archived = copies.length ? photosOf([...archive.tabs, ...archive.trash]) : null;
     copies.forEach(copy => {
         [...copy.tabs, ...(copy.trash || [])].forEach(x => {
-            x.content = x.content.replace(/data:minipad\/photo,([\d-]+);/g, (ref, key) => archived.get(key) || ref);
+            x.content = restorePhotos(x.content, archived);
         });
         if (!replaced && copy.base === archive.savedAt && copy.tabIds.length > 0) {
             current = {
@@ -1161,6 +1447,7 @@ async function loadFromStorage() {
         if (tab.groupId === undefined) tab.groupId = null;
     });
     releaseOrphanTabs();
+    if (archive.tabs.length > 0) dropOrphanVersions();
     if (tabs.length > 0 && differsFrom(_base)) await saveToStorage();
     else renderSaveStatus('saved');
 }

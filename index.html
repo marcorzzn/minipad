@@ -426,6 +426,7 @@
             <div class="dropdown-item" data-i18n="new" onclick="newNote(); closeAllMenus();">📄 Nuova Scheda</div>
             <div class="dropdown-item" data-i18n="save_title" onclick="saveNow(); closeAllMenus();">💾 Salva Ora (Ctrl+S)</div>
             <div class="dropdown-item" data-i18n="clear_editor" onclick="clearEditor(); closeAllMenus();" style="color: #e81123;">🗑 Svuota Editor</div>
+            <div class="dropdown-item" data-i18n="versions" onclick="openVersions(); closeAllMenus();">Versioni precedenti</div>
             <div class="dropdown-divider"></div>
             <div class="dropdown-item" data-i18n="export_md" onclick="exportMarkdown(); closeAllMenus();">⬇ Esporta .md</div>
             <div class="dropdown-item" data-i18n="export_html" onclick="exportHTML(); closeAllMenus();">⬇ Esporta .html</div>
@@ -810,6 +811,22 @@
                 <button class="mp-modal-btn" id="trash-empty-btn" type="button" data-i18n="trash_empty" onclick="emptyTrash()">Svuota cestino</button>
                 <div style="flex:1;"></div>
                 <button class="mp-modal-btn" type="button" data-i18n="trash_close" onclick="closeTrash()">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== VERSIONI PRECEDENTI ===== -->
+    <div class="mp-modal-overlay" id="versions-modal-overlay" onclick="if(event.target===this)closeVersions()">
+        <div class="mp-modal mp-modal-trash" role="dialog" aria-modal="true" aria-labelledby="versions-title">
+            <div class="mp-modal-header">
+                <h2 id="versions-title" data-i18n="versions">Versioni precedenti</h2>
+                <button class="mp-modal-close" title="Chiudi" onclick="closeVersions()"><svg class="mp-i"><use href="#i-close"/></svg></button>
+            </div>
+            <p class="mp-trash-note" data-i18n="versions_info"></p>
+            <div class="mp-trash-list" id="versions-list"></div>
+            <div class="mp-modal-footer">
+                <div style="flex:1;"></div>
+                <button class="mp-modal-btn" type="button" data-i18n="trash_close" onclick="closeVersions()">Chiudi</button>
             </div>
         </div>
     </div>

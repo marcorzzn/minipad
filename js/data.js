@@ -73,6 +73,12 @@ const i18n = {
         'delete_tab_confirm': 'Spostare questa nota nel cestino?',
         'photo': 'foto',
         'trash': 'Cestino',
+        'versions': 'Versioni precedenti',
+        'versions_info': 'Il testo mostrato è quello che nella nota di adesso non c\'è. Ripristinando, anche il testo di adesso resta tra le versioni.',
+        'versions_none': 'Ancora nessuna versione: si creano da sole mentre scrivi.',
+        'versions_unreadable': 'Non riesco a leggere le versioni. Riprova tra poco.',
+        'versions_same': 'Niente in più rispetto ad adesso',
+        'versions_open': 'Apri a parte',
         'trash_info': 'Qui restano le ultime 20 note eliminate.',
         'trash_empty_state': 'Il cestino è vuoto.',
         'trash_restore': 'Ripristina',
@@ -87,7 +93,7 @@ const i18n = {
         'delete_group_confirm': 'Eliminare il gruppo? Le schede saranno spostate in "Senza Gruppo".',
         'rename_tab_prompt': 'Nuovo titolo:',
         'uncategorized_group': 'Senza Gruppo',
-        'clear_editor_confirm': "Sei sicuro di voler svuotare l'editor?"
+        'clear_editor_confirm': "Sei sicuro di voler svuotare l'editor?\nIl testo resterà in File > Versioni precedenti."
     },
     'en': {
         'file': 'File',
@@ -139,6 +145,12 @@ const i18n = {
         'delete_tab_confirm': 'Move this note to the trash?',
         'photo': 'photo',
         'trash': 'Trash',
+        'versions': 'Previous versions',
+        'versions_info': 'The text shown is what is missing from the current note. When you restore, the current text is kept among the versions too.',
+        'versions_none': 'No versions yet: they are created as you write.',
+        'versions_unreadable': 'The versions cannot be read. Try again shortly.',
+        'versions_same': 'Nothing more than the current text',
+        'versions_open': 'Open separately',
         'trash_info': 'The last 20 deleted notes are kept here.',
         'trash_empty_state': 'The trash is empty.',
         'trash_restore': 'Restore',
@@ -153,7 +165,7 @@ const i18n = {
         'delete_group_confirm': 'Delete group? Tabs will be moved to "Uncategorized".',
         'rename_tab_prompt': 'New title:',
         'uncategorized_group': 'Uncategorized',
-        'clear_editor_confirm': 'Are you sure you want to clear the editor?'
+        'clear_editor_confirm': 'Are you sure you want to clear the editor?\nThe text will stay in File > Previous versions.'
     }
 };
 const mathCategories = {

@@ -184,6 +184,7 @@ async function init() {
         }
         if (e.key === 'Escape') {
             if (document.getElementById('trash-modal-overlay')?.classList.contains('is-open')) { closeTrash(); return; }
+            if (document.getElementById('versions-modal-overlay')?.classList.contains('is-open')) { closeVersions(); return; }
             if (findBarVisible) { closeFindBar(); return; }
             if (document.body.classList.contains('zen-mode')) {
                 document.body.classList.remove('zen-mode');

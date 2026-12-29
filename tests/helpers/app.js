@@ -16,6 +16,7 @@ const APP = ['js/smart-paste.js', 'js/preview.js', 'js/data.js', 'js/editor.js',
 function createDisk(initial = {}) {
   const disk = {
     idb: new Map(Object.entries(structuredClone(initial))),
+    versions: new Map(), // database a parte
     failRead: false,
     failWrite: false,
     channels: new Set()
@@ -25,8 +26,7 @@ function createDisk(initial = {}) {
     return structuredClone(disk.idb.get(k));
   };
   // Transazioni readwrite in fila una dopo l'altra, come nel vero IndexedDB
-  let queue = Promise.resolve();
-  const transaction = async (callback) => {
+  const transaction = async (map, callback) => {
     if (disk.failRead) throw new Error('lettura fallita');
     if (disk.hang) await new Promise(() => {}); // non risponde mai
     const writes = [];
@@ -34,8 +34,10 @@ function createDisk(initial = {}) {
     const tx = { error: null, aborted: false, abort() { tx.aborted = true; } };
     const done = callback({
       transaction: tx,
-      get(k) { const r = { result: structuredClone(disk.idb.get(k)) }; requests.push(r); return r; },
-      put(v, k) { writes.push([k, structuredClone(v)]); }
+      get(k) { const r = { result: structuredClone(map.get(k)) }; requests.push(r); return r; },
+      getAllKeys() { const r = { result: [...map.keys()] }; requests.push(r); return r; },
+      put(v, k) { writes.push([k, structuredClone(v)]); },
+      delete(k) { writes.push([k]); }
     });
     await null;
     while (requests.length) { const r = requests.shift(); if (r.onsuccess) r.onsuccess(); }
@@ -44,16 +46,18 @@ function createDisk(initial = {}) {
       tx.error = new Error('scrittura fallita');
       tx.onabort();
     } else {
-      writes.forEach(([k, v]) => disk.idb.set(k, v));
+      writes.forEach(([k, v]) => (v === undefined ? map.delete(k) : map.set(k, v)));
       tx.oncomplete();
     }
     return done;
   };
+  const queues = {}; // una fila per database
   disk.api = {
     getMany: (keys) => Promise.all(keys.map(read)),
-    createStore: () => (mode, callback) => {
-      const result = queue.then(() => transaction(callback));
-      queue = result.catch(() => {});
+    createStore: (name) => (mode, callback) => {
+      const result = (queues[name] || Promise.resolve())
+        .then(() => transaction(name === 'keyval-store' ? disk.idb : disk.versions, callback));
+      queues[name] = result.catch(() => {});
       return result;
     }
   };
@@ -66,14 +70,32 @@ class FakeCodeMirror {
   on(ev, fn) { (this.handlers[ev] = this.handlers[ev] || []).push(fn); }
   set(text, origin) {
     if (text === this.text) return;
+    this.before(text, origin);
     this.done.push(this.text);
     this.text = text;
     (this.handlers.change || []).forEach(fn => fn(this, { origin }));
   }
+  /** Come CodeMirror: prima di ogni modifica dice quale pezzo sta per sparire. */
+  before(text, origin) {
+    const old = this.text;
+    let a = 0, b = 0;
+    if (origin !== 'setValue') {
+      while (a < old.length && a < text.length && old[a] === text[a]) a++;
+      while (b < old.length - a && b < text.length - a && old[old.length - 1 - b] === text[text.length - 1 - b]) b++;
+    }
+    const end = old.length - b;
+    const from = { line: 0, ch: 0, index: a };
+    const to = { line: end > a ? 1 : 0, ch: 0, index: end };
+    (this.handlers.beforeChange || []).forEach(fn => fn(this, { from, to, text: text.slice(a, text.length - b).split('\n'), origin }));
+  }
+  getRange(from, to) { return this.text.slice(from.index, to.index); }
+  erase(n) { this.set(this.text.slice(0, -n), '+delete'); }
   type(text) { this.set(this.text + text, '+input'); }
   undo() {
     if (!this.done.length) return;
-    this.text = this.done.pop();
+    const text = this.done.pop();
+    this.before(text, 'undo');
+    this.text = text;
     (this.handlers.change || []).forEach(fn => fn(this, { origin: 'undo' }));
   }
   getHistory() { return { done: this.done.slice() }; }
@@ -127,12 +149,14 @@ async function openApp(disk, { localStorage = {}, confirm = () => true } = {}) {
     /** Copia dei dati dell'app, confrontabile con assert (altra finestra, altri prototipi). */
     run: (code) => structuredClone(vm.runInContext(code, ctx)),
     cm: vm.runInContext('easyMDE', ctx).codemirror,
+    versionsDone: () => vm.runInContext('_versionQueue', ctx),
     status: () => window.document.getElementById('status-right'),
     /** Chiude la finestra: i timer smettono di girare. */
     async kill() {
       disk.channels.forEach(c => { if (c.owner === window) disk.channels.delete(c); });
       let last; // finché arrivano salvataggi nuovi, aspetta l'ultimo
       while (last !== (last = queue())) await last;
+      await Promise.race([vm.runInContext('_versionQueue', ctx), new Promise(r => setTimeout(r, 1000))]);
       openQueues.delete(queue);
       window.close();
     }

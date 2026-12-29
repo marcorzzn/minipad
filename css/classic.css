@@ -927,6 +927,17 @@ body.dark-mode .mp-save-toast {
   font-size: var(--mp-font-sm);
 }
 
+/* Versioni precedenti: fino a tre righe del testo che ora manca */
+.mp-version-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--mp-text-muted);
+  font-size: var(--mp-font-sm);
+}
+
 /* Foto incorporata, ridotta a un'etichetta nell'editor */
 .mp-photo-fold {
   padding: 0 5px;
