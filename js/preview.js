@@ -1,10 +1,11 @@
 /**
- * MiniPad Preview v1.5.9
+ * MiniPad Preview v1.6.0
  * - marked + marked-katex-extension; il codice (fenced/inline) è gestito nativamente da marked
  * - Mermaid tramite renderer dedicato per i blocchi ```mermaid
  * - Normalizzazione matematica conservativa (MiniPadSmartPaste.normalizeForRender)
  * - Salti pagina riconosciuti solo fuori dai blocchi di codice
  * - DOMPurify su output finale
+ * - Anteprima a blocchi: si ridisegna solo la parte cambiata
  */
 window.MiniPadPreview = (function () {
   let _el = null;

@@ -1,4 +1,5 @@
-const CACHE_NAME = 'minipad-v1.5.9';
+const VERSION = '1.6.0'; // la stessa di ?v= in index.html: pagina e codice cambiano insieme
+const CACHE_NAME = 'minipad-v' + VERSION;
 const urlsToCache = [
   './',
   './index.html',
@@ -10,19 +11,19 @@ const urlsToCache = [
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
-  './css/style.css',
-  './css/classic.css',
-  './css/diagram-modal.css',
-  './css/chat-indexer.css',
-  './js/data.js',
-  './js/smart-paste.js',
-  './js/preview.js',
-  './js/export.js',
-  './js/ui.js',
-  './js/editor.js',
-  './js/main.js',
-  './js/diagram-builder.js',
-  './js/chat-indexer.js',
+  './css/style.css?v=' + VERSION,
+  './css/classic.css?v=' + VERSION,
+  './css/diagram-modal.css?v=' + VERSION,
+  './css/chat-indexer.css?v=' + VERSION,
+  './js/data.js?v=' + VERSION,
+  './js/smart-paste.js?v=' + VERSION,
+  './js/preview.js?v=' + VERSION,
+  './js/export.js?v=' + VERSION,
+  './js/ui.js?v=' + VERSION,
+  './js/editor.js?v=' + VERSION,
+  './js/main.js?v=' + VERSION,
+  './js/diagram-builder.js?v=' + VERSION,
+  './js/chat-indexer.js?v=' + VERSION,
 
   // Editor EasyMDE
   'https://unpkg.com/easymde@2.21.0/dist/easymde.min.js',
@@ -185,7 +186,7 @@ self.addEventListener('fetch', (event) => {
             }
             return networkResponse;
           })
-          .catch(() => cachedResponse);
+          .catch(() => cachedResponse || caches.match(req, { ignoreSearch: true }));
 
         return cachedResponse || fetchPromise;
       })

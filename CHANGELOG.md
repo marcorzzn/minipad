@@ -2,6 +2,52 @@
 
 Tutte le modifiche significative a questo progetto sono documentate in questo file.
 
+## [v1.6.0] - 2026-12-29
+
+### Le note non si perdono
+
+- **Corretti**:
+  - Se l'archivio non si leggeva all'avvio, minipad creava una nota nuova e sovrascriveva tutte le altre. Ora le note non vengono toccate e compare un avviso.
+  - `Ctrl+Z` dopo aver cambiato nota riportava il testo della nota precedente. Ora ogni nota ha la sua cronologia.
+  - Con due finestre aperte, l'ultima che salvava cancellava le modifiche dell'altra. Ora si uniscono; se la stessa nota è cambiata in entrambe, restano tutte e due le versioni.
+  - Chiudendo subito dopo una modifica, il salvataggio poteva non partire.
+  - "Salvato" compariva anche quando il salvataggio era fallito.
+  - Le note di un gruppo inesistente non si vedevano nella barra laterale.
+  - `Ctrl+S` non salvava.
+  - Aprire una nota ne cambiava la data e il titolo.
+  - Scrivendo senza pause il salvataggio veniva sempre rimandato. Ora parte almeno ogni 3 secondi.
+- **Copia d'emergenza**: se l'archivio del browser è guasto o bloccato, le modifiche vanno in una copia locale, ripresa all'avvio successivo.
+- **Cestino**: conserva le ultime 20 note eliminate.
+- **Versioni precedenti** (menu File): fino a 30 per nota, create alla prima modifica, ogni 10 minuti di scrittura e prima di cancellare molto testo. Valgono anche per "Svuota Editor".
+- **Backup**: contiene anche i gruppi e il cestino. Dopo 7 giorni di modifiche senza backup compare un promemoria nella barra in basso. I backup vecchi si ripristinano ancora.
+
+### Note molto grandi
+
+- L'anteprima ridisegna solo la parte cambiata: con 400 KB di testo e formule l'aggiornamento è passato da circa 24 secondi a circa 0,1.
+- Nell'editor le foto incorporate appaiono come un'etichetta ("foto 1,2 MB"). Il testo della nota non cambia.
+
+### Rete instabile
+
+- Con una rete che non risponde, la pagina si apre dalla copia salvata dopo 3 secondi.
+- Un aggiornamento interrotto non sostituisce più la versione completa già scaricata.
+- Dopo un aggiornamento la pagina e il suo codice cambiano insieme, senza dover ricaricare due volte.
+- I font delle formule sono disponibili anche offline.
+
+### Interfaccia
+
+- Barra riordinata: `File` a sinistra, font e dimensione dopo il sottolineato.
+- Lo stile si chiama "classico" ed è un'unione di Mac Classic e Windows 32 Classic.
+- Corretta la scelta di font e dimensione.
+
+### Limiti
+
+- Le note restano solo nel browser in cui sono state scritte: non c'è sincronizzazione tra dispositivi.
+- Le versioni precedenti non sono nel file di backup.
+
+### Test
+
+- 129 test. Per installare le dipendenze serve `npm install --legacy-peer-deps`.
+
 ## [v1.5.9] - 2026-11-12
 
 ### Matematica e incolla: stesso risultato da qualsiasi fonte

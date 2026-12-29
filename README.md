@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://marcorzzn.github.io/minipad/"><img src="https://img.shields.io/badge/Web_App-Live_Demo-success?style=flat-square&logo=googlechrome&logoColor=white" alt="Live Demo"></a>
-  <a href="https://github.com/marcorzzn/minipad/releases/tag/v1.5.9"><img src="https://img.shields.io/badge/Release-v1.5.9-blue.svg?style=flat-square" alt="Release"></a>
+  <a href="https://github.com/marcorzzn/minipad/releases/tag/v1.6.0"><img src="https://img.shields.io/badge/Release-v1.6.0-blue.svg?style=flat-square" alt="Release"></a>
   <img src="https://img.shields.io/badge/License-MIT-green.svg?style=flat-square" alt="License">
   <img src="https://img.shields.io/badge/PWA-Ready-orange.svg?style=flat-square" alt="PWA">
   <img src="https://img.shields.io/badge/Privacy-100%25_Local-purple.svg?style=flat-square" alt="Privacy First">
@@ -55,13 +55,19 @@
 
 - 💾 **Esportazione Professionale Multi-Formato**:
   - **Markdown (.md)**: sorgente Markdown standard pulito.
-  - **HTML Standalone (.html)**: documento autonomo visualizzabile offline con KaTeX e Mermaid incorporati.
+  - **HTML Standalone (.html)**: documento in un solo file; per mostrare formule e diagrammi serve internet.
   - **LaTeX (.tex)**: codice compilabile con `pdflatex`, con conversione automatica delle tabelle in `\begin{tabular}`, codice in `\texttt{...}` e salti pagina in `\clearpage`.
   - **PDF (.pdf)**: documento A4 esportabile direttamente o via stampa vettoriale nativa.
   - **Plain Text (.txt)**: testo puro con formule matematiche e blocchi di codice preservati senza perdita di dati.
 
 - 📁 **Esplora Note & Gruppi con Drag & Drop**:
   - Organizza gli appunti in cartelle e gruppi personalizzati con drag & drop HTML5, barra di ricerca istantanea e menu contestuale tasto destro.
+
+- 🛟 **Protezione delle note**:
+  - Salvataggio automatico mentre scrivi, anche senza rete, con una copia d'emergenza se l'archivio del browser non risponde.
+  - Cestino con le ultime 20 note eliminate e versioni precedenti di ogni nota (menu **File**).
+  - Le modifiche fatte in due finestre si uniscono.
+  - Backup in un file, con un promemoria discreto. Le note esistono solo nel tuo browser: conserva il file di backup anche altrove.
 
 - 🔒 **100% Locale, Offline & Privacy-First (PWA)**:
   - Architettura serverless: nessun dato viene mai trasmesso a server esterni. Tutto risiede in locale nel browser (IndexedDB con fallback).
@@ -103,7 +109,7 @@ Minipad è costruito su standard web moderni in Vanilla JavaScript con zero over
 Il sito non ha build step. I test (Node 20+) caricano in jsdom le stesse versioni delle librerie usate dalla pagina:
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 npm test
 ```
 

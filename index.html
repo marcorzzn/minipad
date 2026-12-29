@@ -98,10 +98,10 @@
     <!-- Librerie esterne CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
     <link rel="stylesheet" href="https://unpkg.com/easymde@2.21.0/dist/easymde.min.css" integrity="sha384-ZoLYv3S+AsZX+zhbN1D1+WPpc8f+DmLfxfgw+qn0Nq8wJPOYQQXEW5ZrRhcGozlG" crossorigin="anonymous">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/classic.css">
-    <link rel="stylesheet" href="css/diagram-modal.css">
-    <link rel="stylesheet" href="css/chat-indexer.css">
+    <link rel="stylesheet" href="css/style.css?v=1.6.0">
+    <link rel="stylesheet" href="css/classic.css?v=1.6.0">
+    <link rel="stylesheet" href="css/diagram-modal.css?v=1.6.0">
+    <link rel="stylesheet" href="css/chat-indexer.css?v=1.6.0">
 
 </head>
 
@@ -628,6 +628,16 @@
                         <code>$$ ... $$</code> e <code>$ ... $</code> per farti vedere subito la formula corretta!
                     </li>
                 </ul>
+                <h3>Le tue note al sicuro</h3>
+                <ul>
+                    <li><strong>Salvataggio</strong>: è automatico e funziona anche senza rete. Apri minipad una volta
+                        con internet prima di usarlo offline.</li>
+                    <li><strong>Cestino</strong>: nella barra delle schede, conserva le ultime 20 note eliminate.</li>
+                    <li><strong>File &gt; Versioni precedenti</strong>: recupera il testo cancellato, anche dopo aver
+                        chiuso minipad.</li>
+                    <li><strong>File &gt; Backup JSON</strong>: scarica tutte le note in un file. Le note sono solo in
+                        questo browser: conserva il file anche altrove.</li>
+                </ul>
                 <h3>Scorciatoie da Tastiera</h3>
                 <ul>
                     <li><code>Ctrl+S</code>: Salva il documento nel browser</li>
@@ -663,6 +673,16 @@
                         <code>$ ... $</code>
                         so you never read messy code!
                     </li>
+                </ul>
+                <h3>Keeping your notes safe</h3>
+                <ul>
+                    <li><strong>Saving</strong>: it is automatic and works without a connection. Open minipad once
+                        online before using it offline.</li>
+                    <li><strong>Trash</strong>: in the notes sidebar, it keeps the last 20 deleted notes.</li>
+                    <li><strong>File &gt; Previous versions</strong>: recover deleted text, even after closing
+                        minipad.</li>
+                    <li><strong>File &gt; Backup JSON</strong>: download all your notes in one file. Your notes are only
+                        in this browser: keep the file somewhere else too.</li>
                 </ul>
                 <h3>Keyboard Shortcuts</h3>
                 <ul>
@@ -927,15 +947,15 @@
     <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js" integrity="sha384-EaWTV/aVUkLz3tfwg3+5ycX7Q/d9ET9ruOKUgUuFIRUCfzHO1eo2J62a844iWPmY" crossorigin="anonymous"></script>
 
     <!-- App Modules -->
-    <script src="js/smart-paste.js"></script>
-    <script src="js/preview.js"></script>
-    <script src="js/export.js"></script>
-    <script src="js/data.js"></script>
-    <script src="js/editor.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/main.js"></script>
-    <script src="js/diagram-builder.js"></script>
-    <script src="js/chat-indexer.js"></script>
+    <script src="js/smart-paste.js?v=1.6.0"></script>
+    <script src="js/preview.js?v=1.6.0"></script>
+    <script src="js/export.js?v=1.6.0"></script>
+    <script src="js/data.js?v=1.6.0"></script>
+    <script src="js/editor.js?v=1.6.0"></script>
+    <script src="js/ui.js?v=1.6.0"></script>
+    <script src="js/main.js?v=1.6.0"></script>
+    <script src="js/diagram-builder.js?v=1.6.0"></script>
+    <script src="js/chat-indexer.js?v=1.6.0"></script>
     <!-- Hidden file inputs for import functionality -->
     <input type="file" id="import-file" accept=".md,.txt,.html,.tex" style="display:none" onchange="importFile(event)">
     <input type="file" id="import-backup" accept=".json" style="display:none" onchange="importBackup(event)">

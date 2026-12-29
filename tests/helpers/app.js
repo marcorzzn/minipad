@@ -154,9 +154,9 @@ async function openApp(disk, { localStorage = {}, confirm = () => true } = {}) {
     /** Chiude la finestra: i timer smettono di girare. */
     async kill() {
       disk.channels.forEach(c => { if (c.owner === window) disk.channels.delete(c); });
+      await Promise.race([vm.runInContext('_versionQueue', ctx), new Promise(r => setTimeout(r, 1000))]);
       let last; // finché arrivano salvataggi nuovi, aspetta l'ultimo
       while (last !== (last = queue())) await last;
-      await Promise.race([vm.runInContext('_versionQueue', ctx), new Promise(r => setTimeout(r, 1000))]);
       openQueues.delete(queue);
       window.close();
     }
