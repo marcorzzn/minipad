@@ -2,6 +2,16 @@
 
 Tutte le modifiche significative a questo progetto sono documentate in questo file.
 
+## [v1.6.1.5] - 2026-12-29
+
+Le caselle `- [ ]` si spuntano con un clic nell'anteprima, e il testo della nota si aggiorna. Nelle pagine stampate ed esportate restano ferme.
+
+Premendo Invio, le caselle numerate e quelle con la `[X]` maiuscola non si perdono più e gli elenchi dentro una citazione continuano. Una voce annidata vuota torna al livello sopra invece di chiudere tutto l'elenco. Dentro una formula `$$`, una riga che comincia con un meno non aggiunge più un trattino alla riga dopo.
+
+*English.* `- [ ]` checkboxes can be ticked with a click in the preview, and the text of the note is updated. They stay fixed in printed and exported pages.
+
+When you press Enter, numbered checkboxes and those with a capital `[X]` are no longer lost, and lists inside a quote continue. An empty nested item goes back up one level instead of ending the whole list. Inside a `$$` formula, a line starting with a minus no longer adds a dash to the next one.
+
 ## [v1.6.1.4] - 2026-12-29
 
 DOMPurify, che pulisce l'HTML delle note, passa dalla 3.0.6 alla 3.5.2: la versione precedente aveva difetti di sicurezza noti. Il contenuto delle note di prova è rimasto identico.

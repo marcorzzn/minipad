@@ -1,5 +1,5 @@
 /**
- * MiniPad Export v1.6.1.4
+ * MiniPad Export v1.6.1.5
  * Pipeline di esportazione completa: Markdown, HTML, LaTeX, TXT, PDF vettoriale e Stampa
  *
  * Changelog v1.5.5:
