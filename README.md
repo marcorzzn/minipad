@@ -30,7 +30,7 @@
   - **Doppio canale di output**: *Stampa / Salva PDF Vettoriale* ad altissima definizione tipografica oppure *Scarica PDF Diretto* in un clic.
 
 - 📊 **Modale Centrale Diagrammi Mermaid Integrato**:
-  - Finestra modale centrale in stile *Mac Classic* con 7 categorie pronte (*Flowchart*, *Sequence*, *Class*, *State*, *Pie*, *Mindmap*, *Git Graph*).
+  - Finestra modale centrale in stile classico (*Mac Classic* + *Windows 32 Classic*) con 7 categorie pronte (*Flowchart*, *Sequence*, *Class*, *State*, *Pie*, *Mindmap*, *Git Graph*).
   - Galleria di template predefiniti per avviare rapidamente qualsiasi schema.
   - Editor di codice integrato con anteprima live in tempo reale (debounced a 250ms), supporto tema scuro automatico e inserimento diretto al cursore in EasyMDE/CodeMirror.
 
@@ -39,9 +39,9 @@
   - Selettore a discesa compatto senza barre di scorrimento orizzontali ingombranti e campo di ricerca istantanea live con contatore risultati.
   - Isolamento completo dai conflitti Markdown grazie a tokenizzazione nonce-based che protegge equazioni inline `$ ... $`, blocchi `$$ ... $$` e valute `$19,99`.
 
-- 🖥️ **Design "Mac Classic" & Toolbar Fluida**:
+- 🖥️ **Design classico (Mac Classic + Windows 32 Classic) e Toolbar Fluida**:
   - Toolbar superiore a larghezza piena auto-adattiva (`100%`) senza spazi vuoti sui display widescreen.
-  - Icone dedicate per l'esploratore di Schede & Gruppi (`#i-tabs-sidebar`) e pulsante di salvataggio rapido (`💾`) accessibile direttamente accanto a `File ▾`.
+  - Icone dedicate per l'esploratore di Schede & Gruppi (`#i-tabs-sidebar`) e pulsante di salvataggio rapido (`💾`) accessibile direttamente accanto a `File`.
 
 - 💬 **Indice per le chat con gli LLM**:
   - Per ritrovare una domanda o una risposta in una conversazione lunga senza rileggerla tutta: apri la chat, premi `Ctrl+A` e `Ctrl+C`, incolla in MiniPad.

@@ -1,5 +1,5 @@
 /* =========================================================
-   MiniPad Chat Indexer (Mac Classic Style)
+   MiniPad Chat Indexer (Mac Classic + Windows 32 Classic)
    Modulo di parsing, indicizzazione e navigazione conversazioni AI
    ========================================================= */
 
@@ -98,7 +98,7 @@
   outline: none;
 }
 
-/* Pannello Laterale dell'Indice Conversazione (Drawer Mac Classic) */
+/* Pannello Laterale dell'Indice Conversazione (Drawer, Mac Classic + Windows 32 Classic) */
 .mp-chat-index-panel {
   position: fixed;
   top: 86px; /* Sotto la toolbar principale */

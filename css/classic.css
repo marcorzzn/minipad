@@ -1,5 +1,5 @@
 /* =========================================================
-   MiniPad v1.5.4 — Mac Classic Medium
+   MiniPad v1.5.4 — Mac Classic + Windows 32 Classic
    Caricato DOPO style.css: override mirati al chrome UI.
    NON tocca EasyMDE, KaTeX, Mermaid, sidebar, modali.
    ========================================================= */
@@ -222,6 +222,19 @@ body.dark-mode {
   stroke-width: 0;
   display: block;
   flex-shrink: 0;
+}
+
+/* Pulsante con una parola al posto dell'icona */
+.mp-toolbar .mp-btn.mp-btn-text {
+  padding: 0 6px;
+  font-size: var(--mp-font-size);
+  font-weight: 600;
+}
+
+/* Le lettere stanno un po' sotto il centro della riga: le riporta all'altezza delle icone */
+.mp-toolbar .mp-btn.mp-btn-text span {
+  line-height: 1;
+  transform: translateY(-1px);
 }
 
 .mp-toolbar .mp-btn.has-caret {
@@ -511,7 +524,7 @@ body.dark-mode .mp-save-toast {
 .legacy-toolbar { display: none !important; }
 
 /* =========================================================
-   Print & PDF Options Modal with Live Preview (Mac Classic)
+   Print & PDF Options Modal with Live Preview (Mac Classic + Windows 32 Classic)
    ========================================================= */
 .mp-modal-print {
   max-width: 1040px;

@@ -11,7 +11,7 @@ const urlsToCache = [
   './icon-192.png',
   './icon-512.png',
   './css/style.css',
-  './css/mac-classic.css',
+  './css/classic.css',
   './css/diagram-modal.css',
   './css/chat-indexer.css',
   './js/data.js',

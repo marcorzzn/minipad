@@ -99,7 +99,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
     <link rel="stylesheet" href="https://unpkg.com/easymde@2.21.0/dist/easymde.min.css" integrity="sha384-ZoLYv3S+AsZX+zhbN1D1+WPpc8f+DmLfxfgw+qn0Nq8wJPOYQQXEW5ZrRhcGozlG" crossorigin="anonymous">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/mac-classic.css">
+    <link rel="stylesheet" href="css/classic.css">
     <link rel="stylesheet" href="css/diagram-modal.css">
     <link rel="stylesheet" href="css/chat-indexer.css">
 
@@ -110,7 +110,7 @@
     <!-- Accessible site heading to anchor site name for search crawlers -->
     <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">minipad</h1>
 
-    <!-- SVG Icon Sprite (Mac Classic) -->
+    <!-- SVG Icon Sprite (Mac Classic + Windows 32 Classic) -->
     <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
   <defs>
     <!-- ===== Menu / nav ===== -->
@@ -313,22 +313,29 @@
     <div id="math-tooltip"></div>
 
     <div id="app-root">
-        <!-- ===== TOOLBAR (Mac Classic) ===== -->
+        <!-- ===== TOOLBAR (Mac Classic + Windows 32 Classic) ===== -->
         <div class="mp-toolbar" role="toolbar" aria-label="Formattazione">
-            <!-- Gruppo 1: Schede & Gruppi + Menu File + Salva rapido -->
-            <button class="mp-btn" id="sidebar-toggle-btn" title="Schede e Gruppi di note" onclick="toggleSidebar()">
-                <svg class="mp-i"><use href="#i-tabs-sidebar"/></svg>
-            </button>
-            <button class="mp-btn has-caret" id="file-btn" title="Menu File" onclick="toggleFileMenu(event)">
-                <span style="font-weight:600; font-size:12px;">File</span>
+            <!-- Gruppo 1: Menu File + Salva rapido + Schede & Gruppi -->
+            <button class="mp-btn mp-btn-text" id="file-btn" title="Menu File" aria-haspopup="true" onclick="toggleFileMenu(event)">
+                <span>File</span>
             </button>
             <button class="mp-btn" id="save-btn" title="Salva (Ctrl+S)" onclick="saveNow()">
                 <svg class="mp-i"><use href="#i-save"/></svg>
             </button>
+            <button class="mp-btn" id="sidebar-toggle-btn" title="Schede e Gruppi di note" onclick="toggleSidebar()">
+                <svg class="mp-i"><use href="#i-tabs-sidebar"/></svg>
+            </button>
 
             <span class="mp-sep"></span>
 
-            <!-- Gruppo 2: font + size -->
+            <!-- Gruppo 2: grassetto, corsivo, sottolineato -->
+            <button class="mp-btn" title="Grassetto (Ctrl+B)" onclick="insertMarkdown('**', '**')"><svg class="mp-i"><use href="#i-bold"/></svg></button>
+            <button class="mp-btn" title="Corsivo (Ctrl+I)" onclick="insertMarkdown('*', '*')"><svg class="mp-i"><use href="#i-italic"/></svg></button>
+            <button class="mp-btn" title="Sottolineato (Ctrl+U)" onclick="insertMarkdown('<u>', '</u>')"><svg class="mp-i"><use href="#i-underline"/></svg></button>
+
+            <span class="mp-sep"></span>
+
+            <!-- Gruppo 3: font + size -->
             <select id="font-family" class="mp-font-select" title="Font" onchange="changeFont()">
                 <option value="'Segoe UI', system-ui, sans-serif" selected>Segoe UI</option>
                 <option value="Georgia, serif">Georgia</option>
@@ -337,14 +344,11 @@
                 <option value="'Verdana', sans-serif">Verdana</option>
                 <option value="'Roboto', sans-serif">Roboto</option>
             </select>
-            <input type="number" class="mp-size" id="font-size" value="14" min="8" max="72" title="Dimensione" onchange="changeFontSize()">
+            <input type="number" class="mp-size" id="font-size" value="16" min="8" max="72" title="Dimensione" onchange="changeFontSize()">
 
             <span class="mp-sep"></span>
 
-            <!-- Gruppo 3: text formatting -->
-            <button class="mp-btn" title="Grassetto (Ctrl+B)" onclick="insertMarkdown('**', '**')"><svg class="mp-i"><use href="#i-bold"/></svg></button>
-            <button class="mp-btn" title="Corsivo (Ctrl+I)" onclick="insertMarkdown('*', '*')"><svg class="mp-i"><use href="#i-italic"/></svg></button>
-            <button class="mp-btn" title="Sottolineato (Ctrl+U)" onclick="insertMarkdown('<u>', '</u>')"><svg class="mp-i"><use href="#i-underline"/></svg></button>
+            <!-- Gruppo 3b: altri stili del testo -->
             <button class="mp-btn" title="Barrato" onclick="insertMarkdown('~~', '~~')"><svg class="mp-i"><use href="#i-strike"/></svg></button>
             <button class="mp-btn" title="Apice" onclick="insertMarkdown('<sup>', '</sup>')"><svg class="mp-i"><use href="#i-sup"/></svg></button>
             <button class="mp-btn" title="Pedice" onclick="insertMarkdown('<sub>', '</sub>')"><svg class="mp-i"><use href="#i-sub"/></svg></button>

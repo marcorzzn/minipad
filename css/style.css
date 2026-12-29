@@ -1097,8 +1097,9 @@
             flex: 1 !important;
             border: none !important;
             border-radius: 0 !important;
-            font-family: inherit !important;
-            font-size: inherit !important;
+            /* senza !important: font e dimensione si scelgono dalla barra */
+            font-family: inherit;
+            font-size: inherit;
             background-color: var(--bg-color) !important;
             color: var(--text-color) !important;
             height: 0 !important; /* flex:1 + height:0 = stretch to fill parent */
