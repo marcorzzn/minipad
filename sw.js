@@ -34,7 +34,7 @@ const urlsToCache = [
   'https://cdn.jsdelivr.net/npm/marked-katex-extension@5.1.13/lib/index.umd.js',
   'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css',
   'https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js',
-  'https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js',
+  'https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js',
   'https://cdn.jsdelivr.net/npm/idb-keyval@6.3.0/dist/umd.js',
 
   // Nuove librerie (Mermaid, Turndown, html2pdf)
