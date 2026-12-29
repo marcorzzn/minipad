@@ -1053,10 +1053,6 @@
             padding-left: 24px !important;
         }
 
-        .sidebar-group-header + .sidebar-item {
-            padding-left: 36px !important;
-        }
-
         /* Drag and Drop states */
         .sidebar-item.dragging {
             opacity: 0.5;

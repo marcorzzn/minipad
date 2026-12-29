@@ -476,43 +476,121 @@
         let findBarVisible = false;
         function toggleFindBar() {
             const bar = document.getElementById('find-bar');
-            findBarVisible = !findBarVisible;
-            bar.style.display = findBarVisible ? 'flex' : 'none';
-            if (findBarVisible) setTimeout(() => document.getElementById('find-input').focus(), 50);
-            else document.getElementById('find-count').textContent = '';
+            const input = document.getElementById('find-input');
+            // Ctrl+F con la barra già aperta torna alla barra; premuto lì dentro la chiude
+            if (findBarVisible && bar.contains(document.activeElement)) { closeFindBar(); return; }
+            findBarVisible = true;
+            bar.style.display = 'flex';
+            const chosen = easyMDE ? easyMDE.codemirror.getSelection() : '';
+            if (chosen && chosen.length < 200 && !chosen.includes('\n')) input.value = chosen;
+            highlightFind();
+            setTimeout(() => { input.focus(); input.select(); }, 50);
         }
         function closeFindBar() {
             findBarVisible = false;
             document.getElementById('find-bar').style.display = 'none';
             document.getElementById('find-count').textContent = '';
+            showMatches(null);
+            if (easyMDE) easyMDE.codemirror.focus(); // il risultato trovato resta selezionato
         }
         /** Il testo in cui cercare: le foto incorporate non contano e non vanno mai modificate. */
         function searchableText() {
             const photos = [];
+            const cuts = []; // dove stanno le foto, per ritrovare la posizione vera
             const mark = i => String.fromCharCode(0xE200 + i);
-            const text = MiniPadPreview.replacePhotos(getEditorContent(), data => mark(photos.push(data) - 1));
+            const text = MiniPadPreview.replacePhotos(getEditorContent(), (data, at) => {
+                cuts.push({ at, extra: data.length - 1 });
+                return mark(photos.push(data) - 1);
+            });
             const restore = t => photos.length
                 ? t.replace(/[\uE200-\uF8FF]/g, ch => photos[ch.charCodeAt(0) - 0xE200] ?? ch) : t;
-            return { text, restore };
+            const realIndex = i => {
+                for (const c of cuts) { if (c.at >= i) break; i += c.extra; }
+                return i;
+            };
+            return { text, restore, realIndex };
         }
-        function highlightFind() {
+        function findRegExp(query) {
+            return new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+        }
+
+        let _found = null;        // { query, version, spots: [inizio, fine] nel testo vero }
+        let _findOverlay = null;
+        let _findMark = null;     // il risultato attuale, evidenziato più degli altri
+
+        function findSpots(query) {
+            const cm = easyMDE.codemirror;
+            if (_found && _found.query === query && cm.isClean(_found.version)) return _found.spots;
+            const { text, realIndex } = searchableText();
+            const spots = [...text.matchAll(findRegExp(query))]
+                .map(m => [realIndex(m.index), realIndex(m.index + m[0].length - 1) + 1]);
+            _found = { query, version: cm.changeGeneration(), spots };
+            return spots;
+        }
+
+        /** Colora i risultati. CodeMirror lo fa solo per le righe sullo schermo: vale anche per note enormi. */
+        function showMatches(query) {
+            const cm = easyMDE && easyMDE.codemirror;
+            if (_findMark) _findMark.clear();
+            _findMark = null;
+            if (!cm || (_findOverlay && _findOverlay.query === query)) return;
+            if (_findOverlay) cm.removeOverlay(_findOverlay);
+            _findOverlay = null;
+            if (!query) return;
+            const re = findRegExp(query);
+            _findOverlay = {
+                query,
+                token(stream) {
+                    if (stream.string.length > 5000) { stream.skipToEnd(); return null; }
+                    re.lastIndex = stream.pos;
+                    const m = re.exec(stream.string);
+                    if (m && m.index === stream.pos) { stream.pos += m[0].length; return 'mp-found'; }
+                    if (m) stream.pos = m.index; else stream.skipToEnd();
+                    return null;
+                }
+            };
+            cm.addOverlay(_findOverlay);
+        }
+
+        /** Va a un risultato: 1 successivo, -1 precedente, 0 il primo da dove si trova il cursore. */
+        function gotoFind(step) {
             const query = document.getElementById('find-input').value;
             const countEl = document.getElementById('find-count');
+            if (!easyMDE) return;
+            showMatches(query);
             if (!query) { countEl.textContent = ''; return; }
-            const { text } = searchableText();
-            const re = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-            const matches = [...text.matchAll(re)];
-            countEl.textContent = matches.length > 0
-                ? `${matches.length} ${matches.length === 1 ? tr('risultato') : tr('risultati')}`
-                : tr('Nessun risultato');
+            const spots = findSpots(query);
+            if (!spots.length) { countEl.textContent = tr('Nessun risultato'); return; }
+
+            const cm = easyMDE.codemirror;
+            const from = cm.indexFromPos(cm.getCursor('from'));
+            const to = cm.indexFromPos(cm.getCursor('to'));
+            let at;
+            if (step < 0) {
+                at = spots.length - 1;
+                while (at >= 0 && spots[at][1] > from) at--;
+                if (at < 0) at = spots.length - 1; // dall'inizio si riparte dalla fine
+            } else {
+                // Sul risultato già selezionato "successivo" va oltre; scrivendo, invece, si resta lì
+                const start = step && to > from ? to : from;
+                at = Math.max(0, spots.findIndex(s => s[0] >= start));
+            }
+            const a = cm.posFromIndex(spots[at][0]);
+            const b = cm.posFromIndex(spots[at][1]);
+            cm.setSelection(a, b, { scroll: false });
+            _findMark = cm.markText(a, b, { className: 'mp-found-now' });
+            cm.scrollIntoView({ from: a, to: b }, 80);
+            if (document.getElementById('editor-pane').classList.contains('hidden')) MiniPadPreview.showLine(a.line);
+            countEl.textContent = `${at + 1} / ${spots.length}`;
         }
+        function highlightFind() { gotoFind(0); }
         function findAndReplace() {
             const query = document.getElementById('find-input').value;
             const replace = document.getElementById('replace-input').value;
             if (!query) return;
             if (!easyMDE) return;
             const { text: currentContent, restore } = searchableText();
-            const re = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+            const re = findRegExp(query);
             const matches = (currentContent.match(re) || []).length;
             if (matches === 0) { alert(tr('Nessuna occorrenza trovata.')); return; }
             // Funzione e non testo: in replace() "$$" diventerebbe "$"

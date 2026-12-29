@@ -894,7 +894,10 @@ body.dark-mode[data-theme="sepia"] { --mp-accent-text: #000000; --mp-accent: var
 
 #find-bar .mp-field { width: 180px; }
 #find-bar .mp-modal-close { margin-left: auto; }
-#find-count { color: var(--mp-text-muted); }
+#find-bar .mp-find-step { margin-left: 0; }
+#find-count { min-width: 56px; color: var(--mp-text-muted); }
+.CodeMirror .cm-mp-found { background: rgba(255, 200, 0, 0.35); }
+.CodeMirror .mp-found-now { background: #ff9d2e; color: #000; }
 
 #sidebar .format-btn { gap: 2px; font: var(--mp-font-sm) var(--mp-font); }
 #sidebar .format-btn .mp-i { width: 12px; height: 12px; }

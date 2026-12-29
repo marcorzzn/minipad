@@ -13,6 +13,30 @@ async function appWith(text) {
   return app;
 }
 const value = (app) => app.run('easyMDE.value()');
+/** Selezione ed evidenziazione, che l'editor finto non ha. */
+function withFind(app) {
+  const { cm } = app;
+  const sel = { from: 0, to: 0 };
+  const lines = () => cm.text.split('\n');
+  Object.assign(cm, {
+    marks: 0,
+    indexFromPos: (p) => lines().slice(0, p.line).reduce((n, l) => n + l.length + 1, 0) + p.ch,
+    posFromIndex: (i) => { const before = cm.text.slice(0, i).split('\n'); return { line: before.length - 1, ch: before.at(-1).length }; },
+    getCursor: (w) => cm.posFromIndex(sel[w] ?? sel.to),
+    setSelection: (a, b) => { sel.from = cm.indexFromPos(a); sel.to = cm.indexFromPos(b); },
+    getSelection: () => cm.text.slice(sel.from, sel.to),
+    changeGeneration: () => cm.text,
+    isClean: (v) => v === cm.text,
+    scrollIntoView() {},
+    addOverlay() { cm.marks++; },
+    removeOverlay() { cm.marks--; },
+    markText() { cm.marks++; return { clear() { cm.marks--; } }; }
+  });
+  app.run('foldPhotos = () => {}, 1'); // le etichette delle foto qui non servono
+  cm.at = () => sel.from;
+  return app;
+}
+const count = (app) => app.window.document.getElementById('find-count').textContent;
 function replaceAll(app, find, by) {
   app.window.document.getElementById('find-input').value = find;
   app.window.document.getElementById('replace-input').value = by;
@@ -35,10 +59,13 @@ test('Sostituisci scrive esattamente il testo richiesto, anche con $', async () 
 
 test('Cerca e Sostituisci non toccano i dati delle foto', async () => {
   const photo = 'data:image/png;base64,' + 'abc1'.repeat(400);
-  const app = await appWith(`abc ![x](${photo}) abc1`);
+  const app = withFind(await appWith(`abc ![x](${photo}) abc1`));
   app.window.document.getElementById('find-input').value = 'abc';
   app.run('highlightFind(), 1');
-  assert.match(app.window.document.getElementById('find-count').textContent, /^2 /);
+  assert.equal(count(app), '1 / 2');
+  app.run('gotoFind(1), 1');
+  assert.equal(count(app), '2 / 2');
+  assert.equal(app.cm.at(), value(app).lastIndexOf('abc')); // dopo la foto la posizione resta esatta
   replaceAll(app, 'abc', 'Z');
   assert.equal(value(app), `Z ![x](${photo}) Z1`);
 });
@@ -88,4 +115,26 @@ test('in stampa e nel PDF compare il titolo della nota', () => {
   const code = require('node:fs').readFileSync(require('node:path').join(__dirname, '../js/export.js'), 'utf8');
   assert.match(code, /getCurrentTabName\(\)/);
   assert.doesNotMatch(code, /doc-title/);
+});
+
+test('Cerca: successivo e precedente passano per tutti i risultati e ricominciano', async () => {
+  const app = withFind(await appWith('Uno (a.b)\nuno\n\nfine UNO'));
+  const input = app.window.document.getElementById('find-input');
+  const go = (step) => { app.run(`gotoFind(${step}), 1`); return [count(app), app.cm.at()]; };
+  input.value = 'uno';
+  assert.deepEqual(go(0), ['1 / 3', 0]);
+  assert.deepEqual(go(0), ['1 / 3', 0]); // scrivendo non si salta avanti
+  assert.deepEqual(go(1), ['2 / 3', 10]);
+  assert.deepEqual(go(1), ['3 / 3', 20]);
+  assert.deepEqual(go(1), ['1 / 3', 0]);
+  assert.deepEqual(go(-1), ['3 / 3', 20]);
+  assert.deepEqual(go(-1), ['2 / 3', 10]);
+  app.run(`easyMDE.codemirror.set('uno', '+input'), 1`);
+  assert.deepEqual(go(1), ['1 / 1', 0]); // il testo cambiato si rilegge
+  input.value = '(a.b)';
+  go(0);
+  assert.equal(count(app), 'Nessun risultato');
+  assert.equal(value(app), 'uno');
+  app.run('closeFindBar(), 1');
+  assert.equal(app.cm.marks, 0);
 });

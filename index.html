@@ -505,10 +505,12 @@
         <div id="find-bar" style="display:none;">
             <label id="find-label" for="find-input">Cerca:</label>
             <input type="text" id="find-input" class="mp-field" placeholder="Testo da cercare..." oninput="highlightFind()">
+            <button class="mp-modal-close mp-find-step" title="Risultato precedente (Maiusc+Invio)" aria-label="Risultato precedente" onclick="gotoFind(-1)"><svg class="mp-i mp-i-up"><use href="#i-caret"/></svg></button>
+            <button class="mp-modal-close mp-find-step" title="Risultato successivo (Invio)" aria-label="Risultato successivo" onclick="gotoFind(1)"><svg class="mp-i"><use href="#i-caret"/></svg></button>
+            <span id="find-count" aria-live="polite"></span>
             <label id="replace-label" for="replace-input">Sostituisci:</label>
             <input type="text" id="replace-input" class="mp-field" placeholder="Sostituisci con...">
             <button id="replace-btn" class="mp-modal-btn" onclick="findAndReplace()">Sostituisci tutto</button>
-            <span id="find-count"></span>
             <button class="mp-modal-close" title="Chiudi" onclick="closeFindBar()"><svg class="mp-i"><use href="#i-close"/></svg></button>
         </div>
 
@@ -645,6 +647,7 @@
                         tabelle ridimensionabili.</li>
                     <li><strong>Elenchi e caselle</strong>: Invio continua l'elenco. Scrivi <code>- [ ] voce</code>
                         per una casella: si spunta con un clic nell'anteprima.</li>
+                    <li><strong>Fissare e duplicare</strong>: fai clic destro su una nota nella barra delle schede.</li>
                     <li><strong>Schermo intero (Zen)</strong>: Nascondi l'interfaccia e concentrati solo sul testo.</li>
                     <li><strong>Formule dalle AI</strong>: Incolla testi generati da intelligenze artificiali
                         (come ChatGPT, Gemini, Claude). minipad riconosce e mostra in automatico le espressioni
@@ -667,7 +670,8 @@
                     <li><code>Ctrl+S</code>: Salva il documento nel browser</li>
                     <li><code>Ctrl+B</code> / <code>Ctrl+I</code>: Grassetto / Corsivo</li>
                     <li><code>Ctrl+K</code>: Inserisci Link</li>
-                    <li><code>Ctrl+F</code>: Cerca e Sostituisci all'interno dell'editor</li>
+                    <li><code>Ctrl+F</code>: Cerca e Sostituisci all'interno dell'editor. <code>Invio</code> va al
+                        risultato successivo, <code>Maiusc+Invio</code> al precedente</li>
                 </ul>
                 <h3>Matematica (LaTeX) e Diagrammi</h3>
                 <p>Inserisci calcoli o formule avvolgendoli con <code>$</code> (nella riga) o <code>$$</code> (come
@@ -691,6 +695,7 @@
                         tables.</li>
                     <li><strong>Lists and checkboxes</strong>: Enter continues the list. Write <code>- [ ] item</code>
                         for a checkbox, then tick it with a click in the preview.</li>
+                    <li><strong>Pin and duplicate</strong>: right-click a note in the tab bar.</li>
                     <li><strong>Full screen (Zen)</strong>: Hide the UI instantly and immerse yourself in writing.</li>
                     <li><strong>Formulas from AI tools</strong>: Seamlessly paste answers from AI tools (like
                         ChatGPT, Gemini, Claude). minipad automatically intercepts and renders math notation using
@@ -714,7 +719,8 @@
                     <li><code>Ctrl+S</code>: Save the document in the browser</li>
                     <li><code>Ctrl+B</code> / <code>Ctrl+I</code>: Bold / Italic</li>
                     <li><code>Ctrl+K</code>: Insert link</li>
-                    <li><code>Ctrl+F</code>: Find and replace in the editor</li>
+                    <li><code>Ctrl+F</code>: Find and replace in the editor. <code>Enter</code> goes to the next
+                        result, <code>Shift+Enter</code> to the previous one</li>
                 </ul>
                 <h3>Math (LaTeX) and Diagrams</h3>
                 <p>Insert complex formulas by wrapping them in <code>$</code> (inline) or <code>$$</code> (block).

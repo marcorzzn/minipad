@@ -522,10 +522,12 @@ function createGroupPrompt() {
     closeAllMenus();
 }
 
-function moveTabToGroup(tabId, groupId) {
+/** `unpin`: la nota è stata trascinata sul gruppo, quindi lì si deve vedere. */
+function moveTabToGroup(tabId, groupId, unpin) {
     const tab = tabs.find(t => t.id === tabId);
     if (tab) {
         tab.groupId = groupId || null;
+        if (unpin) delete tab.pinned;
         saveToStorage();
         renderSidebar();
     }
@@ -554,6 +556,7 @@ function switchNote(id) {
     }
     renderSidebar();
     updateStats();
+    if (findBarVisible) highlightFind();
 }
 
 function deleteNote(e, id) {
@@ -565,6 +568,7 @@ function deleteNote(e, id) {
         tabs[0].content = "";
         tabs[0].name = getStr('tab_untitled');
         tabs[0].isTitleManual = false;
+        delete tabs[0].pinned;
         if (easyMDE) refreshOpenNote(tabs[0]);
         saveToStorage();
         switchNote(tabs[0].id);
@@ -690,6 +694,29 @@ function addNote(name, content) {
     return id;
 }
 
+/** Copia la nota subito sotto l'originale e la apre. */
+function duplicateNote(tabId) {
+    syncOpenNote();
+    const original = tabs.find(t => t.id === tabId);
+    if (!original) return;
+    const id = addNote(`${original.name} ${tr('(copia)')}`, original.content);
+    const copy = tabs.pop();
+    copy.groupId = original.groupId;
+    copy.isTitleManual = true; // altrimenti riprenderebbe il titolo dell'originale
+    tabs.splice(tabs.indexOf(original) + 1, 0, copy);
+    saveToStorage();
+    switchNote(id);
+}
+
+function pinNote(tabId, pinned) {
+    const tab = tabs.find(t => t.id === tabId);
+    if (!tab) return;
+    if (pinned) tab.pinned = true;
+    else delete tab.pinned;
+    saveToStorage();
+    renderSidebar();
+}
+
 // ===== Title Management =====
 function updateTabTitleFromContent(tab) {
     if (tab.isTitleManual) return; // Don't overwrite manual titles
@@ -756,11 +783,13 @@ function renderSidebar() {
     };
     
     // Combine all groups
-    const allGroups = [uncategorizedGroup, ...groups];
+    const pinnedGroup = { id: 'pinned', name: tr('Fissate'), collapsed: false };
+    const allGroups = [...(tabs.some(t => t.pinned) ? [pinnedGroup] : []), uncategorizedGroup, ...groups];
 
     allGroups.forEach(group => {
         // Filter tabs for this group
         const groupTabs = tabs.filter(t => {
+            if (group === pinnedGroup || t.pinned) return group === pinnedGroup && !!t.pinned;
             if (group.id === null) return !t.groupId;
             return t.groupId === group.id;
         });
@@ -780,21 +809,27 @@ function renderSidebar() {
         groupHeader.className = 'sidebar-group-header';
         
         let headerDragEvents = '';
-        if (group.id !== null) {
+        if (group === pinnedGroup) {
             headerDragEvents = `
                 ondragover="event.preventDefault(); this.classList.add('drag-over');"
                 ondragleave="this.classList.remove('drag-over');"
-                ondrop="event.preventDefault(); this.classList.remove('drag-over'); moveTabToGroup(event.dataTransfer.getData('text/plain'), '${group.id}');"
+                ondrop="event.preventDefault(); this.classList.remove('drag-over'); pinNote(event.dataTransfer.getData('text/plain'), true);"
+            `;
+        } else if (group.id !== null) {
+            headerDragEvents = `
+                ondragover="event.preventDefault(); this.classList.add('drag-over');"
+                ondragleave="this.classList.remove('drag-over');"
+                ondrop="event.preventDefault(); this.classList.remove('drag-over'); moveTabToGroup(event.dataTransfer.getData('text/plain'), '${group.id}', true);"
             `;
         } else {
             headerDragEvents = `
                 ondragover="event.preventDefault(); this.classList.add('drag-over');"
                 ondragleave="this.classList.remove('drag-over');"
-                ondrop="event.preventDefault(); this.classList.remove('drag-over'); moveTabToGroup(event.dataTransfer.getData('text/plain'), null);"
+                ondrop="event.preventDefault(); this.classList.remove('drag-over'); moveTabToGroup(event.dataTransfer.getData('text/plain'), null, true);"
             `;
         }
 
-        const isUncategorized = group.id === null;
+        const isUncategorized = group.id === null || group === pinnedGroup; // sezione fissa, senza pulsanti
         const icon = (name) => `<svg class="mp-i"><use href="#${name}"/></svg>`;
         
         groupHeader.innerHTML = `
@@ -898,7 +933,7 @@ function createTabElement(tab) {
         const midY = rect.top + rect.height / 2;
         const insertAfter = e.clientY >= midY;
 
-        reorderTab(draggedId, tab.id, insertAfter, tab.groupId);
+        reorderTab(draggedId, tab.id, insertAfter);
     });
 
     const leftDiv = document.createElement('div');
@@ -951,7 +986,7 @@ function createTabElement(tab) {
     return div;
 }
 
-function reorderTab(draggedId, targetId, insertAfter, targetGroupId) {
+function reorderTab(draggedId, targetId, insertAfter) {
     const draggedIndex = tabs.findIndex(t => t.id === draggedId);
     let targetIndex = tabs.findIndex(t => t.id === targetId);
     
@@ -962,7 +997,13 @@ function reorderTab(draggedId, targetId, insertAfter, targetGroupId) {
     // Update target index if it shifted during splice
     targetIndex = tabs.findIndex(t => t.id === targetId);
     
-    draggedTab.groupId = targetGroupId;
+    // Tra le fissate la nota conserva il suo gruppo; altrove prende quello della nota vicina
+    if (tabs[targetIndex].pinned) {
+        draggedTab.pinned = true;
+    } else {
+        delete draggedTab.pinned;
+        draggedTab.groupId = tabs[targetIndex].groupId;
+    }
     
     if (insertAfter) {
         tabs.splice(targetIndex + 1, 0, draggedTab);
@@ -991,10 +1032,13 @@ function showTabContextMenu(e, tabId, tabName) {
         document.body.appendChild(contextMenuEl);
     }
     
+    const { pinned = false, groupId } = tabs.find(t => t.id === tabId) || {};
     const groupOptions = groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
     
     contextMenuEl.innerHTML = `
+        <div class="dropdown-item" id="ctx-pin">${pinned ? tr('Non fissare più') : tr('Fissa in alto')}</div>
         <div class="dropdown-item" id="ctx-rename">${tr('Rinomina')}</div>
+        <div class="dropdown-item" id="ctx-duplicate">${tr('Duplica')}</div>
         <div class="dropdown-row" onclick="event.stopPropagation()">
             <label for="ctx-group-select">${tr('Sposta in:')}</label>
             <select id="ctx-group-select" class="mp-field">
@@ -1005,16 +1049,28 @@ function showTabContextMenu(e, tabId, tabName) {
         <div class="dropdown-item" id="ctx-delete">${tr('Elimina')}</div>
     `;
     
-    contextMenuEl.style.left = `${e.pageX}px`;
-    contextMenuEl.style.top = `${e.pageY}px`;
     contextMenuEl.style.display = 'block';
+    // Vicino ai bordi il menù si sposta per restare tutto visibile
+    contextMenuEl.style.left = `${Math.max(8, Math.min(e.pageX, window.innerWidth - contextMenuEl.offsetWidth - 8))}px`;
+    contextMenuEl.style.top = `${Math.max(8, Math.min(e.pageY, window.innerHeight - contextMenuEl.offsetHeight - 8))}px`;
     
+    document.getElementById('ctx-pin').onclick = () => {
+        hideTabContextMenu();
+        pinNote(tabId, !pinned);
+    };
+
+    document.getElementById('ctx-duplicate').onclick = () => {
+        hideTabContextMenu();
+        duplicateNote(tabId);
+    };
+
     document.getElementById('ctx-rename').onclick = () => {
         hideTabContextMenu();
         renameTab(tabId);
     };
     
     const groupSelect = document.getElementById('ctx-group-select');
+    groupSelect.value = groupId || '';
     groupSelect.onchange = (e) => {
         hideTabContextMenu();
         moveTabToGroup(tabId, e.target.value || null);

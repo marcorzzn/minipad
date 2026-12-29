@@ -174,6 +174,10 @@ async function init() {
             e.preventDefault();
             toggleFindBar();
         }
+        if (e.key === 'F3' && findBarVisible) {
+            e.preventDefault();
+            gotoFind(e.shiftKey ? -1 : 1);
+        }
         if (e.key === 'Escape') {
             if (document.getElementById('trash-modal-overlay')?.classList.contains('is-open')) { closeTrash(); return; }
             if (document.getElementById('versions-modal-overlay')?.classList.contains('is-open')) { closeVersions(); return; }
@@ -186,8 +190,7 @@ async function init() {
 
     // Enter key in find-input to jump to next
     document.getElementById('find-input')?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); highlightFind(); }
-        if (e.key === 'Escape') { closeFindBar(); }
+        if (e.key === 'Enter') { e.preventDefault(); gotoFind(e.shiftKey ? -1 : 1); }
     });
 }
 

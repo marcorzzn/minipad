@@ -18,6 +18,8 @@ Il testo incollato da ChatGPT, Claude, Gemini, DeepSeek o Wikipedia diventa Mark
 
 ### Note e salvataggio
 
+Le note si dividono in gruppi; con un clic destro si possono fissare in alto o duplicare. La ricerca passa da un risultato all'altro con Invio e Maiusc+Invio.
+
 Il salvataggio è automatico, anche senza rete. Il cestino conserva le ultime 20 note eliminate e ogni nota ha fino a 30 versioni precedenti. Se la stessa nota viene modificata in due finestre, restano entrambe le versioni.
 
 Non c'è sincronizzazione tra dispositivi, e cancellare i dati del sito cancella anche le note. Per questo **File > Backup JSON** salva note, gruppi e cestino in un file da conservare altrove; le versioni precedenti non sono incluse.
@@ -58,6 +60,8 @@ The editor and the preview sit side by side and scroll together; you can also ke
 Text pasted from ChatGPT, Claude, Gemini, DeepSeek or Wikipedia becomes Markdown with LaTeX formulas. A long conversation can be split into questions and answers, with a side index to find them again. In the other direction, formulas copied from the preview turn back into LaTeX.
 
 ### Notes and saving
+
+Notes can be sorted into groups; a right-click pins them to the top or duplicates them. Search moves between results with Enter and Shift+Enter.
 
 Saving is automatic, even without a connection. The trash keeps the last 20 deleted notes, and each note has up to 30 previous versions. If the same note is edited in two windows, both versions are kept.
 
