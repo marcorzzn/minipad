@@ -1,5 +1,5 @@
 /**
- * MiniPad Export v1.6.1.3
+ * MiniPad Export v1.6.1.4
  * Pipeline di esportazione completa: Markdown, HTML, LaTeX, TXT, PDF vettoriale e Stampa
  *
  * Changelog v1.5.5:
@@ -14,11 +14,7 @@
  */
 window.MiniPadExport = (function () {
   // Mermaid per le pagine esportate e stampate: stessa versione e impronta di index.html
-  const MERMAID_SCRIPTS = `<script>
-      if (!Array.prototype.at) Array.prototype.at = function (n) { n = Math.trunc(n) || 0; return this[n < 0 ? n + this.length : n]; };
-      if (!Object.hasOwn) Object.hasOwn = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
-<\/script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js" integrity="sha384-z0cuOi4jvuyyFKlaE/uufTDT1IuX+FasUgwIYWcQpTQbzihEruzZs4waB7YMxREO" crossorigin="anonymous"><\/script>`;
+  const MERMAID_SCRIPT = `<script src="https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js" integrity="sha384-z0cuOi4jvuyyFKlaE/uufTDT1IuX+FasUgwIYWcQpTQbzihEruzZs4waB7YMxREO" crossorigin="anonymous"><\/script>`;
 
   const LATEX_ESCAPE = {
     '\\': '\\textbackslash{}',
@@ -456,7 +452,7 @@ window.MiniPadExport = (function () {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
-${MERMAID_SCRIPTS}
+${MERMAID_SCRIPT}
 <style>
   :root { color-scheme: light dark; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -838,7 +834,7 @@ ${body}
 <meta charset="UTF-8">
 <title>${escapeHtml(name || 'minipad')}</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
-${MERMAID_SCRIPTS}
+${MERMAID_SCRIPT}
 <style>
   @page {
     size: A4 ${orientationVal};

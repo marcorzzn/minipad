@@ -1,123 +1,106 @@
-<p align="center">
-  <img src="icon.svg" width="96" height="96" alt="MiniPad Logo">
-</p>
+<img src="icon.svg" width="64" height="64" alt="">
 
-<h1 align="center">MiniPad</h1>
+# minipad
 
-<p align="center">
-  <strong>Editor di testo Markdown, LaTeX e Diagrammi Mermaid gratuito, leggerissimo e 100% locale nel tuo browser.</strong><br>
-  <em>Free, feather-light, privacy-first Markdown, LaTeX & Mermaid editor running 100% client-side.</em>
-</p>
+[![Release](https://img.shields.io/badge/Release-v1.6.1.4-blue.svg?style=flat-square)](https://github.com/marcorzzn/minipad/releases/tag/v1.6.1.4)
 
-<p align="center">
-  <a href="https://marcorzzn.github.io/minipad/"><img src="https://img.shields.io/badge/Web_App-Live_Demo-success?style=flat-square&logo=googlechrome&logoColor=white" alt="Live Demo"></a>
-  <a href="https://github.com/marcorzzn/minipad/releases/tag/v1.6.1.3"><img src="https://img.shields.io/badge/Release-v1.6.1.3-blue.svg?style=flat-square" alt="Release"></a>
-  <img src="https://img.shields.io/badge/License-MIT-green.svg?style=flat-square" alt="License">
-  <img src="https://img.shields.io/badge/PWA-Ready-orange.svg?style=flat-square" alt="PWA">
-  <img src="https://img.shields.io/badge/Privacy-100%25_Local-purple.svg?style=flat-square" alt="Privacy First">
-</p>
+[Italiano](#italiano) | [English](#english) | [Versioni / Versions](#versioni--versions)
 
----
+## Italiano
 
-## ✨ Funzionalità Principali / Main Features
+minipad è un editor di testo per appunti in Markdown, con formule LaTeX e diagrammi Mermaid. Si apre nel browser su [marcorzzn.github.io/minipad](https://marcorzzn.github.io/minipad/), non chiede registrazione e non ha un server: le note restano nel browser in cui le scrivi.
 
-- 🌍 **Italiano e inglese**: tutta l'interfaccia segue la lingua scelta, il testo delle note resta com'è.
+### Scrivere
 
-- 🖨️ **Suite Avanzata di Impaginazione, Stampa & PDF A4**:
-  - **Personalizzazione completa del layout**: scelta di margini foglio (*Stretti 10mm*, *Normali 15mm*, *Ampi 25mm*, *Minimi 6mm*), orientamento (*Verticale/Orizzontale*), font di stampa (*Moderno*, *Classico*, *Monospazio*), dimensione carattere e interlinea (*Compatta*, *Standard*, *Ampia*).
-  - **Stili di documento**: *Pulito con accenti*, *Accademico in bianco e nero* (ideale per stampa laser su carta senza spreco di inchiostro), *Editoriale Formale*.
-  - **Regole anti-spezzamento intelligenti**: evita il troncamento a metà pagina di elementi delle liste (`li`), tabelle (`tr`), blocchi di codice (`pre`), formule matematiche KaTeX (`.katex-display`), citazioni (`blockquote`) e diagrammi Mermaid.
-  - **Intestazioni & piè di pagina dinamici**: opzione per mostrare titolo in alto e data/ora precisa di generazione in basso.
-  - **Supporto universale salto pagina**: sintassi flessibile (`\pagebreak`, `<!-- pagebreak -->`, `---pagebreak---`, `<div class="page-break"></div>`) con visualizzatore visivo tratteggiato "Salto pagina" in anteprima live per verificare la divisione foglio prima di stampare.
-  - **Doppio canale di output**: *Stampa / Salva PDF* ad altissima definizione tipografica oppure *Scarica PDF* in un clic.
+L'editor e l'anteprima stanno affiancati e scorrono insieme; si può anche tenere solo uno dei due. Le formule si scrivono tra `$` o `$$`, a mano o scegliendole da un pannello di simboli con ricerca. Un prezzo come `$5` resta un prezzo. I diagrammi si scrivono in un blocco `mermaid`, oppure partono da un modello già pronto, e possono contenere formule.
 
-- 📊 **Modale Centrale Diagrammi Mermaid Integrato**:
-  - Finestra modale centrale in stile classico (*Mac Classic* + *Windows 32 Classic*) con 7 categorie pronte (*Flusso*, *Sequenza*, *Classi*, *Stati*, *Torta*, *Mappa mentale*, *Git*).
-  - Galleria di template predefiniti per avviare rapidamente qualsiasi schema.
-  - Editor di codice integrato con anteprima live in tempo reale (debounced a 250ms), supporto tema scuro automatico e inserimento diretto al cursore in EasyMDE/CodeMirror.
+Il testo incollato da ChatGPT, Claude, Gemini, DeepSeek o Wikipedia diventa Markdown con le formule in LaTeX. Una conversazione lunga si può dividere in domande e risposte, con un indice laterale per ritrovarle. Nell'altra direzione, le formule copiate dall'anteprima tornano LaTeX.
 
-- 🧮 **Matematica Avanzata (LaTeX con KaTeX) & Palette Ricerca**:
-  - Oltre 300 simboli ed espressioni catalogati per domini scientifici (*Alfabeto Greco*, *Analisi & Calcolo*, *Algebra & Geometria*, *Fisica & Scienze*, *Logica & Insiemi*, *Simboli & Notazione*).
-  - Selettore a discesa compatto senza barre di scorrimento orizzontali ingombranti e campo di ricerca istantanea live con contatore risultati.
-  - Isolamento completo dai conflitti Markdown grazie a tokenizzazione nonce-based che protegge equazioni inline `$ ... $`, blocchi `$$ ... $$` e valute `$19,99`.
+### Note e salvataggio
 
-- 🖥️ **Design classico (Mac Classic + Windows 32 Classic) e Toolbar Fluida**:
-  - Toolbar superiore a larghezza piena auto-adattiva (`100%`) senza spazi vuoti sui display widescreen.
-  - Icone dedicate per l'esploratore di Schede & Gruppi (`#i-tabs-sidebar`) e pulsante di salvataggio rapido accessibile direttamente accanto a `File`.
+Il salvataggio è automatico, anche senza rete. Il cestino conserva le ultime 20 note eliminate e ogni nota ha fino a 30 versioni precedenti. Se la stessa nota viene modificata in due finestre, restano entrambe le versioni.
 
-- 💬 **Indice per le chat con gli LLM**:
-  - Per ritrovare una domanda o una risposta in una conversazione lunga senza rileggerla tutta: apri la chat, premi `Ctrl+A` e `Ctrl+C`, incolla in MiniPad.
-  - Domande e risposte vengono riconosciute dalla pagina di ChatGPT, Claude, Gemini e DeepSeek. Funziona anche con chat trascritte (`Utente:` / `Assistente:`, `Hai detto:` / `ChatGPT ha detto:`, `Q:` / `A:`).
-  - Ogni domanda diventa un titolo `## 💬 Turno N — …`, quindi l'indice è navigabile anche nel PDF e nell'HTML esportato.
-  - Pannello laterale con ricerca nel testo dei turni, turno attivo evidenziato, salto tra turni con `Alt+↑` / `Alt+↓`, aggiornamento automatico mentre scrivi.
+Non c'è sincronizzazione tra dispositivi, e cancellare i dati del sito cancella anche le note. Per questo **File > Backup JSON** salva note, gruppi e cestino in un file da conservare altrove; le versioni precedenti non sono incluse.
 
-- 🤖 **Smart Paste per AI & Fonti Scientifiche**:
-  - Incolla contenuti formattati da ChatGPT, Claude, Gemini, Wikipedia, arXiv o portali KaTeX/MathML.
-  - Estrazione automatica del LaTeX sorgente originale dai tag `<annotation>`, normalizzazione automatica dei delimitatori `\[ \]` e `\( \)` in `$$` e `$`, con protezione selettiva di codice e valute.
+### Esportare
 
-- 💾 **Esportazione Professionale Multi-Formato**:
-  - **Markdown (.md)**: sorgente Markdown standard pulito.
-  - **HTML Standalone (.html)**: documento in un solo file; per mostrare formule e diagrammi serve internet.
-  - **LaTeX (.tex)**: codice compilabile con `pdflatex`, con conversione automatica delle tabelle in `\begin{tabular}`, codice in `\texttt{...}` e salti pagina in `\clearpage`.
-  - **PDF (.pdf)**: documento A4 esportabile direttamente o via stampa vettoriale nativa.
-  - **Plain Text (.txt)**: testo puro con formule matematiche e blocchi di codice preservati senza perdita di dati.
+Una nota si esporta in Markdown, testo semplice, HTML, LaTeX e PDF. Il PDF scaricato direttamente è un'immagine delle pagine; per avere testo selezionabile conviene passare dalla stampa. L'HTML esportato ha bisogno di internet per mostrare formule e diagrammi. Nel `.tex` e nel `.txt` le foto sono sostituite dalla loro descrizione.
 
-- 📁 **Esplora Note & Gruppi con Drag & Drop**:
-  - Organizza gli appunti in cartelle e gruppi personalizzati con drag & drop HTML5, barra di ricerca istantanea e menu contestuale tasto destro.
+### Rete, privacy e sicurezza
 
-- 🛟 **Protezione delle note**:
-  - Salvataggio automatico mentre scrivi, anche senza rete, con una copia d'emergenza se l'archivio del browser non risponde.
-  - Cestino con le ultime 20 note eliminate e versioni precedenti di ogni nota (menu **File**).
-  - Le modifiche fatte in due finestre si uniscono.
-  - Backup in un file, con un promemoria discreto. Le note esistono solo nel tuo browser: conserva il file di backup anche altrove.
+La prima visita scarica le librerie elencate sotto da jsDelivr e unpkg; poi minipad funziona anche senza rete e si può installare come app. Le note non vengono inviate a nessuno. Un'immagine inserita con un indirizzo web viene però richiesta al sito che la ospita.
 
-- 🔒 **100% Locale, Offline & Privacy-First (PWA)**:
-  - Architettura serverless: nessun dato viene mai trasmesso a server esterni. Tutto risiede in locale nel browser (IndexedDB con fallback).
-  - Installabile come Progressive Web App (PWA) su Windows, macOS, Linux, Android e iOS con Service Worker aggiornato e supporto offline completo.
+Tutto l'HTML delle note passa da DOMPurify prima di essere mostrato, e Mermaid usa il livello di sicurezza `strict`. Le librerie hanno una versione fissa e un'impronta: se un file viene modificato, il browser lo rifiuta.
 
-- 🧘 **Modalità Zen, Temi & Bilingue**:
-  - Switch istantaneo tra vista divisa, solo editor, solo anteprima e modalità Zen a schermo intero.
-  - Temi Chiaro, Scuro, Sepia e Hacker con commutazione lingua IT/EN al volo.
+### Browser
 
----
+In base al codice usato, per avere tutto servono almeno Chrome o Edge 98, Firefox 94 o Safari 16.4. In un browser più vecchio i diagrammi possono restare scritti come codice. Le prove a ogni versione si fanno su un browser basato su Chromium; Firefox e Safari non sono provati con la stessa regolarità.
 
-## 🚀 Come Usarlo / How to Use
+### Sviluppo
 
-Minipad non richiede configurazione né installazione di server:
-
-1. **Uso Web**: Visita direttamente la web app su [marcorzzn.github.io/minipad](https://marcorzzn.github.io/minipad/).
-2. **Uso Offline Standalone**: Scarica il repository, scompatta l'archivio e apri `index.html` con qualsiasi browser.
-3. **Installazione PWA**: Apri il menu **File** e seleziona **📱 Installa Minipad** per usarlo come app desktop o mobile nativa.
-
----
-
-## 🛠️ Tecnologie Utilizzate / Tech Stack
-
-Minipad è costruito su standard web moderni in Vanilla JavaScript con zero overhead da framework pesanti:
-
-* [EasyMDE](https://github.com/Ionaru/easy-markdown-editor) / [CodeMirror 5](https://codemirror.net/5/) - Editor di testo e syntax highlighting
-* [Marked.js](https://marked.js.org/) & [marked-katex-extension](https://github.com/UziTech/marked-katex-extension) - Parsing ultraveloce Markdown e formule
-* [KaTeX](https://katex.org/) - Rendering tipografico matematico ad alte prestazioni
-* [Mermaid.js](https://mermaid.js.org/) - Generazione visuale diagrammi in SVG (con `securityLevel: 'strict'`)
-* [Turndown](https://github.com/mixmark-io/turndown) - Conversione da HTML ad alta fedeltà a Markdown per Smart Paste
-* [DOMPurify](https://github.com/cure53/DOMPurify) - Sanitizzazione XSS su anteprima e SVG
-* [idb-keyval](https://github.com/jakearchibald/idb-keyval) - Persistenza asincrona IndexedDB con fallback locale
-* [html2pdf.js](https://github.com/eKoopmans/html2pdf.js) - Generazione documenti PDF A4 lato client
-
----
-
-## 🧪 Test / Development
-
-Il sito non ha build step. I test (Node 20+) caricano in jsdom le stesse versioni delle librerie usate dalla pagina:
+Sono file HTML, CSS e JavaScript senza compilazione: basta un server statico nella cartella del progetto. I test richiedono Node 20 o successivo e usano le stesse librerie della pagina, tranne EasyMDE, idb-keyval, Mermaid e html2pdf.js, che si provano nel browser.
 
 ```bash
 npm install --legacy-peer-deps
 npm test
 ```
 
----
+Le modifiche di ogni versione sono nel [CHANGELOG](CHANGELOG.md). Il codice è distribuito con licenza MIT.
 
-## 📄 Licenza / License
+## English
 
-Questo progetto è distribuito sotto licenza **MIT**. Sentiti libero di usarlo, studiarlo, modificarlo e condividerlo! *(MIT License).*
-Vedi il file [LICENSE](LICENSE) per maggiori dettagli.
+minipad is a text editor for Markdown notes, with LaTeX formulas and Mermaid diagrams. It opens in the browser at [marcorzzn.github.io/minipad](https://marcorzzn.github.io/minipad/), needs no account and has no server: notes stay in the browser you write them in.
+
+### Writing
+
+The editor and the preview sit side by side and scroll together; you can also keep just one of them. Formulas go between `$` or `$$`, typed by hand or picked from a searchable symbol panel. A price such as `$5` stays a price. Diagrams are written in a `mermaid` block, or started from a template, and can contain formulas.
+
+Text pasted from ChatGPT, Claude, Gemini, DeepSeek or Wikipedia becomes Markdown with LaTeX formulas. A long conversation can be split into questions and answers, with a side index to find them again. In the other direction, formulas copied from the preview turn back into LaTeX.
+
+### Notes and saving
+
+Saving is automatic, even without a connection. The trash keeps the last 20 deleted notes, and each note has up to 30 previous versions. If the same note is edited in two windows, both versions are kept.
+
+There is no sync between devices, and clearing the site's data also deletes the notes. That is what **File > JSON Backup** is for: it saves notes, groups and trash to one file, to be kept somewhere else. Previous versions are not included.
+
+### Exporting
+
+A note can be exported as Markdown, plain text, HTML, LaTeX and PDF. The directly downloaded PDF is an image of the pages; print instead if you need selectable text. Exported HTML needs an internet connection to show formulas and diagrams. In `.tex` and `.txt`, photos are replaced by their description.
+
+### Network, privacy and security
+
+The first visit downloads the libraries listed below from jsDelivr and unpkg; after that minipad also works offline and can be installed as an app. Notes are not sent to anyone. An image inserted by web address is, however, requested from the site that hosts it.
+
+All HTML in notes goes through DOMPurify before being shown, and Mermaid runs at the `strict` security level. Libraries have a fixed version and a hash: if a file is altered, the browser rejects it.
+
+### Browsers
+
+Judging by the code it uses, minipad needs at least Chrome or Edge 98, Firefox 94 or Safari 16.4 for everything to work. In an older browser, diagrams may stay as code. Each release is checked in a Chromium-based browser; Firefox and Safari are not tested as regularly.
+
+### Development
+
+The project is plain HTML, CSS and JavaScript with no build step: any static server in the project folder will do. The tests need Node 20 or later and use the same libraries as the page, except EasyMDE, idb-keyval, Mermaid and html2pdf.js, which are checked in the browser.
+
+```bash
+npm install --legacy-peer-deps
+npm test
+```
+
+Changes in each version are listed in the [CHANGELOG](CHANGELOG.md). The code is released under the MIT licence.
+
+## Versioni / Versions
+
+minipad 1.6.1.4
+
+| Libreria / Library | Versione / Version | Uso / Used for | Licenza / Licence |
+|---|---|---|---|
+| [EasyMDE](https://github.com/Ionaru/easy-markdown-editor) | 2.21.0 | Editor | MIT |
+| [marked](https://github.com/markedjs/marked) | 15.0.12 | Markdown → HTML | MIT |
+| [marked-katex-extension](https://github.com/UziTech/marked-katex-extension) | 5.1.13 | Formule nel Markdown / Formulas in Markdown | MIT |
+| [KaTeX](https://github.com/KaTeX/KaTeX) | 0.19.1 | Formule / Formulas | MIT |
+| [Mermaid](https://github.com/mermaid-js/mermaid) | 12.4.1 | Diagrammi / Diagrams | MIT |
+| [DOMPurify](https://github.com/cure53/DOMPurify) | 3.5.2 | Pulizia dell'HTML / HTML sanitising | MPL-2.0, Apache-2.0 |
+| [Turndown](https://github.com/mixmark-io/turndown) | 7.2.5 | HTML → Markdown | MIT |
+| [turndown-plugin-gfm](https://github.com/mixmark-io/turndown-plugin-gfm) | 1.0.2 | Tabelle incollate / Pasted tables | MIT |
+| [idb-keyval](https://github.com/jakearchibald/idb-keyval) | 6.3.0 | Archivio delle note / Note storage | Apache-2.0 |
+| [html2pdf.js](https://github.com/eKoopmans/html2pdf.js) | 0.14.0 | PDF | MIT |

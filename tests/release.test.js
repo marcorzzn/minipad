@@ -27,3 +27,12 @@ test('ogni file della pagina ha la versione nell\'indirizzo ed è scaricato per 
     assert.ok(sw.includes(`'./${file}?v=' + VERSION`), file + ' manca in sw.js');
   });
 });
+
+test('il README riporta la versione di minipad e di ogni libreria della pagina', () => {
+  const readme = read('README.md');
+  assert.ok(readme.includes(`\nminipad ${version}`.replace('\n', readme.includes('\r\n') ? '\r\n' : '\n')));
+  const libs = new Map([...html.matchAll(/https:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/([\w.-]+)@([\d.]+)\//g)].map(m => [m[1], m[2]]));
+  const table = new Map([...readme.matchAll(/^\| \[([^\]]+)\]\([^)]+\) \| ([\d.]+) \|/gm)].map(m => [m[1].toLowerCase(), m[2]]));
+  assert.ok(libs.size >= 10);
+  assert.deepEqual([...table].sort(), [...libs].sort());
+});

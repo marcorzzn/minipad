@@ -2,6 +2,20 @@
 
 Tutte le modifiche significative a questo progetto sono documentate in questo file.
 
+## [v1.6.1.4] - 2026-12-29
+
+DOMPurify, che pulisce l'HTML delle note, passa dalla 3.0.6 alla 3.5.2: la versione precedente aveva difetti di sicurezza noti. Il contenuto delle note di prova è rimasto identico.
+
+Mermaid passa dalla 10.9.8 alla 12.4.1. I diagrammi mantengono i colori; i riquadri sono un po' più larghi. Il file da scaricare la prima volta cresce di circa 0,7 MB. Per vedere i diagrammi servono ora almeno Chrome o Edge 98, Firefox 94 o Safari 16.4; nei browser più vecchi resta visibile il loro codice. La 13.0.0 è stata provata e scartata, perché nei diagrammi delle classi il testo usciva dai riquadri.
+
+Il README è stato riscritto in italiano e in inglese, con le versioni di tutte le librerie.
+
+*English.* DOMPurify, which sanitises the HTML in notes, moves from 3.0.6 to 3.5.2: the previous version had known security flaws. The content of the test notes is unchanged.
+
+Mermaid moves from 10.9.8 to 12.4.1. Diagrams keep their colours; boxes are slightly wider. The first download grows by about 0.7 MB. Showing diagrams now needs at least Chrome or Edge 98, Firefox 94 or Safari 16.4; older browsers show their code instead. Version 13.0.0 was tried and rejected, because text overflowed its boxes in class diagrams.
+
+The README has been rewritten in Italian and English, with the version of every library.
+
 ## [v1.6.1.3] - 2026-12-29
 
 ### Formule e diagrammi
