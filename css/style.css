@@ -690,6 +690,7 @@
 
         /* --- WORKSPACE --- */
         #workspace-wrapper {
+            min-width: 0;
             display: flex;
             flex-direction: column;
             flex: 1 1 0;
@@ -812,6 +813,41 @@
         body[data-theme="hacker"] #statusbar {
             background: var(--accent-color);
             color: var(--bg-color);
+        }
+
+        /* Su schermi stretti si accorciano le statistiche, mai lo stato del salvataggio */
+        #status-left {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #status-right {
+            flex-shrink: 0;
+            margin-left: 10px;
+            white-space: nowrap;
+        }
+
+        #status-right.save-saving {
+            color: #ffc46b;
+        }
+
+        #status-right.save-error,
+        #status-right.save-unreadable {
+            background: #c42b1c;
+            color: #ffffff;
+            padding: 0 6px;
+        }
+
+        #status-right.save-error {
+            cursor: pointer;
+        }
+
+        /* Sfondo colorato: l'ambra non si leggerebbe */
+        body[data-theme="sepia"] #status-right.save-saving,
+        body[data-theme="hacker"] #status-right.save-saving {
+            color: inherit;
+            opacity: 0.75;
         }
 
         /* Print & Anti-Taglio Paginazione */

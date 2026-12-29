@@ -72,6 +72,8 @@ function applyLanguage() {
     const sLeft = document.getElementById('status-left');
     if (sLeft && (sLeft.textContent === i18n['it']['status_ready'] || sLeft.textContent === i18n['en']['status_ready'])) sLeft.textContent = getStr('status_ready');
 
+    renderSaveStatus();
+
     const helpIt = document.getElementById('help-it');
     const helpEn = document.getElementById('help-en');
     if (helpIt && helpEn) {
@@ -108,8 +110,15 @@ async function init() {
 
     // If no tabs exist, create a default one
     if (tabs.length === 0) {
-        await createNote(getStr('new_tab_name'), "# " + getStr('new_tab_name') + "\n\n" + getStr('placeholder'));
+        addNote(getStr('new_tab_name'), "# " + getStr('new_tab_name') + "\n\n" + getStr('placeholder'));
+        if (_archiveUnreadable) {
+            _persisted = snapshotState(); // nota provvisoria: si salva solo se l'utente ci scrive
+            renderSaveStatus('unreadable');
+        } else {
+            await saveToStorage();
+        }
     }
+    initStorageEvents();
 
     // Initialize EasyMDE
     const firstTab = tabs[0];
@@ -162,8 +171,12 @@ async function init() {
     // Relying exclusively on 100dvh for mobile keyboard handling.
     updatePreview();
 
-    // Global Ctrl+F to open find bar
+    // Global Ctrl+S to save, Ctrl+F to open find bar
     document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            saveNow();
+        }
         if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
             e.preventDefault();
             toggleFindBar();

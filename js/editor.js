@@ -31,6 +31,7 @@ function initEasyMDE(initialContent = '') {
 
     // Listen for content changes
     easyMDE.codemirror.on('change', () => {
+        if (_loadingNote) return; // cambio nota: non è l'utente che scrive
         const content = easyMDE.value();
         handleInput(content);
     });
@@ -50,6 +51,39 @@ function setEditorContent(content) {
     if (easyMDE) {
         easyMDE.value(content);
     }
+}
+
+// ===== Undo History (una per nota) =====
+let _loadingNote = false;
+let _editorNoteId = null;
+const _noteHistory = new Map();
+
+function openNoteInEditor(tab) {
+    if (!easyMDE || tab.id === _editorNoteId) return;
+    const cm = easyMDE.codemirror;
+    if (_editorNoteId !== null) {
+        _noteHistory.set(_editorNoteId, { content: getEditorContent(), history: cm.getHistory() });
+    }
+    _editorNoteId = tab.id;
+    _loadingNote = true;
+    try { setEditorContent(tab.content); } finally { _loadingNote = false; }
+    cm.clearHistory();
+    // La cronologia vale solo per il testo su cui è nata
+    const saved = _noteHistory.get(tab.id);
+    if (saved && saved.content === getEditorContent()) cm.setHistory(saved.history);
+}
+
+/** Aggiorna l'editor quando la nota aperta cambia fuori dall'editor. */
+function refreshOpenNote(tab) {
+    const cm = easyMDE.codemirror;
+    const cursor = cm.getCursor();
+    const scroll = cm.getScrollInfo();
+    _loadingNote = true;
+    try { setEditorContent(tab.content); } finally { _loadingNote = false; }
+    cm.setCursor(cursor);
+    cm.scrollTo(scroll.left, scroll.top);
+    updatePreviewWithContent(tab.content);
+    updateStats();
 }
 
 // ===== Scroll Sync =====
@@ -161,7 +195,7 @@ function switchNote(id) {
     } catch(e) {}
     const tab = tabs.find(t => t.id === id);
     if (tab) {
-        setEditorContent(tab.content);
+        openNoteInEditor(tab);
         updatePreviewWithContent(tab.content);
         // Refresh CodeMirror after content change to recalculate scroll bounds
         if (easyMDE) {
@@ -179,17 +213,26 @@ function deleteNote(e, id) {
         tabs[0].content = "";
         tabs[0].name = getStr('tab_untitled');
         tabs[0].isTitleManual = false;
+        if (easyMDE) refreshOpenNote(tabs[0]);
+        saveToStorage();
         switchNote(tabs[0].id);
         return;
     }
     if (!confirm(getStr('delete_tab_confirm'))) return;
     tabs = tabs.filter(t => t.id !== id);
+    _noteHistory.delete(id);
     saveToStorage();
     if (activeTabId === id) switchNote(tabs[tabs.length - 1].id);
     else renderSidebar();
 }
 
 async function createNote(name, content) {
+    const id = addNote(name, content);
+    await saveToStorage();
+    switchNote(id);
+}
+
+function addNote(name, content) {
     const id = Date.now().toString();
     const dateStr = new Date().toLocaleString(currentLang === 'it' ? 'it-IT' : 'en-US', { 
         day: '2-digit', 
@@ -205,8 +248,7 @@ async function createNote(name, content) {
         isTitleManual: false,
         updatedAt: dateStr 
     });
-    await saveToStorage();
-    switchNote(id);
+    return id;
 }
 
 // ===== Title Management =====
@@ -560,11 +602,9 @@ function handleInput(content) {
         });
     }
 
+    renderSaveStatus('saving');
     clearTimeout(autoSaveTimeout);
-    autoSaveTimeout = setTimeout(() => { 
-        saveToStorage(); 
-        showSavedIndicator(); 
-    }, 1000);
+    autoSaveTimeout = setTimeout(saveNow, 1000);
 
     // Live preview a 60 FPS con debounce rapido (60ms)
     if (typeof MiniPadPreview !== 'undefined') {
@@ -582,66 +622,334 @@ function handleInput(content) {
 }
 
 // ===== Storage Functions =====
-async function saveToStorage() {
-    if (typeof idbKeyval !== 'undefined' && idbKeyval.set) {
-        try {
-            await idbKeyval.set('minipad_tabs', tabs);
-        } catch (e) {
-            console.warn("tabs: fallback localStorage", e);
-            try { localStorage.setItem('minipad_tabs', JSON.stringify(tabs)); } catch (e2) {}
-        }
-        try {
-            await idbKeyval.set('minipad_groups', groups);
-        } catch (e) {
-            console.warn("groups: fallback localStorage", e);
-            try { localStorage.setItem('minipad_groups', JSON.stringify(groups)); } catch (e2) {}
-        }
+// L'archivio sta in IndexedDB. Se IndexedDB non scrive, o la pagina si sta chiudendo,
+// tutto finisce in una copia locale (localStorage), recuperata al prossimo avvio.
+const LOCAL_COPY_PREFIX = 'minipad_copy_';
+let _copyKey = LOCAL_COPY_PREFIX + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+let _recoveredCopies = {};               // copie già riprese all'avvio: chiave -> testo
+let _base = { tabs: [], groups: [] };    // ultimo stato in comune con l'archivio
+let _persisted = _base;                  // ultimo stato scritto da qualche parte
+let _savedAt = 0;
+let _archiveUnreadable = false;
+let _saveQueue = Promise.resolve();
+let _storageChannel = null;
+let _archiveStore = null;
+
+function snapshotState() {
+    return { tabs: tabs.map(t => ({ ...t })), groups: groups.map(g => ({ ...g })) };
+}
+
+function sameItem(a, b) {
+    return Object.keys({ ...a, ...b }).every(k => a[k] === b[k]);
+}
+
+function sameList(a, b) {
+    return a.length === b.length && a.every((x, i) => sameItem(x, b[i]));
+}
+
+function differsFrom(state) {
+    return !sameList(tabs, state.tabs) || !sameList(groups, state.groups);
+}
+
+/**
+ * Unisce due versioni dell'elenco partite dalla stessa base. Se la stessa nota è stata
+ * riscritta da entrambe le parti si tengono tutti e due i testi.
+ */
+function mergeLists(base, mine, theirs) {
+    const index = list => new Map(list.map(x => [x.id, x]));
+    const B = index(base), M = index(mine), T = index(theirs);
+    const pick = (id) => {
+        const b = B.get(id), m = M.get(id), t = T.get(id);
+        if (!t) return b && sameItem(m, b) ? [] : [m];
+        if (!m) return b && sameItem(t, b) ? [] : [t];
+        if (sameItem(m, t) || (b && sameItem(t, b))) return [m];
+        if (b && sameItem(m, b)) return [t];
+        if (m.content === t.content || (b && t.content === b.content)) return [m];
+        if (b && m.content === b.content) return [t];
+        const suffix = Math.random().toString(36).slice(2, 8);
+        return [m, { ...t, id: t.id + '_copia_' + suffix, name: t.name + getStr('conflict_suffix'), isTitleManual: true }];
+    };
+    const ids = list => list.map(x => x.id);
+    const reordered = ids(mine).join('\n') !== ids(base).join('\n');
+    const order = reordered ? [...ids(mine), ...ids(theirs)] : [...ids(theirs), ...ids(mine)];
+    return [...new Set(order)].flatMap(pick).map(x => ({ ...x }));
+}
+
+// Una nota legata a un gruppo che non esiste non comparirebbe nella barra laterale
+function releaseOrphanTabs() {
+    tabs.forEach(tab => {
+        if (tab.groupId && !groups.some(g => g.id === tab.groupId)) tab.groupId = null;
+    });
+}
+
+function hasArchive() {
+    if (typeof idbKeyval !== 'undefined' && idbKeyval.createStore) return true;
+    // Il browser ha IndexedDB ma la libreria non è arrivata: le note ci sono, ma non si leggono
+    if (window.indexedDB) throw new Error('idb-keyval non caricata');
+    return false;
+}
+
+const ARCHIVE_KEYS = ['minipad_tabs', 'minipad_groups', 'minipad_saved_at'];
+
+function toArchive([t, g, savedAt]) {
+    return { tabs: Array.isArray(t) ? t : [], groups: Array.isArray(g) ? g : [], savedAt: savedAt || 0 };
+}
+
+async function readArchive() {
+    return toArchive(hasArchive() ? await idbKeyval.getMany(ARCHIVE_KEYS) : []);
+}
+
+/** Porta in questa finestra ciò che le altre hanno scritto nell'archivio. */
+function absorbArchive(archive) {
+    if (archive.tabs.length === 0) return; // archivio svuotato da fuori: teniamo le note aperte
+    const theirs = { tabs: archive.tabs, groups: archive.groups };
+    const before = tabs.find(t => t.id === activeTabId);
+    const previous = snapshotState();
+    const merged = mergeLists(_base.tabs, tabs, theirs.tabs);
+    if (merged.length > 0) tabs = merged;
+    groups = mergeLists(_base.groups, groups, theirs.groups);
+    releaseOrphanTabs();
+    _base = theirs;
+    _savedAt = archive.savedAt;
+
+    if (!easyMDE || !differsFrom(previous)) return;
+    const active = tabs.find(t => t.id === activeTabId);
+    if (!active) {
+        switchNote(tabs[tabs.length - 1].id);
     } else {
-        try {
-            localStorage.setItem('minipad_tabs', JSON.stringify(tabs));
-            localStorage.setItem('minipad_groups', JSON.stringify(groups));
-        } catch (e) {
-            console.error("Salvataggio localStorage fallito", e);
-        }
+        if (before && before.content !== active.content) refreshOpenNote(active);
+        renderSidebar();
     }
 }
 
-async function loadFromStorage() {
-    try {
-        let savedTabs = null;
-        let savedGroups = null;
-        if (typeof idbKeyval !== 'undefined' && idbKeyval.get) {
-            savedTabs = await idbKeyval.get('minipad_tabs');
-            savedGroups = await idbKeyval.get('minipad_groups');
-        }
-
-        if (savedTabs && Array.isArray(savedTabs) && savedTabs.length > 0) {
-            tabs = savedTabs;
-        } else {
-            // Fallback to localStorage
-            const legacyData = localStorage.getItem('minipad_tabs');
-            if (legacyData) {
-                tabs = JSON.parse(legacyData);
+/**
+ * Legge, unisce e scrive in un'unica transazione: due finestre che salvano nello stesso
+ * istante si mettono in fila e nessuna cancella le modifiche dell'altra.
+ */
+async function writeArchive() {
+    if (!_archiveStore) _archiveStore = idbKeyval.createStore('keyval-store', 'keyval'); // archivio predefinito di idb-keyval
+    let state, savedAt;
+    await _archiveStore('readwrite', store => new Promise((resolve, reject) => {
+        const tx = store.transaction;
+        tx.oncomplete = resolve;
+        tx.onabort = tx.onerror = () => reject(tx.error || new Error('transazione annullata'));
+        const requests = ARCHIVE_KEYS.map(k => store.get(k));
+        requests[requests.length - 1].onsuccess = () => {
+            try {
+                absorbArchive(toArchive(requests.map(r => r.result)));
+                state = snapshotState();
+                savedAt = Math.max(Date.now(), _savedAt + 1);
+                [state.tabs, state.groups, savedAt].forEach((value, i) => store.put(value, ARCHIVE_KEYS[i]));
+            } catch (e) {
+                reject(e);
+                tx.abort();
             }
-        }
+        };
+    }));
+    _base = _persisted = state;
+    _savedAt = savedAt;
+}
 
-        if (savedGroups && Array.isArray(savedGroups)) {
-            groups = savedGroups;
-        } else {
-            const legacyGroups = localStorage.getItem('minipad_groups');
-            if (legacyGroups) {
-                groups = JSON.parse(legacyGroups);
-            }
+/** Scrittura immediata in localStorage: funziona anche mentre la pagina si chiude. */
+function writeLocalCopy() {
+    const state = snapshotState();
+    const data = JSON.stringify({
+        base: _archiveUnreadable ? null : _savedAt, // null: da unire, mai da sostituire
+        savedAt: Date.now(),
+        ...state
+    });
+    // Se manca spazio per una copia nuova si riscrive una di quelle già riprese
+    for (const key of [_copyKey, ...Object.keys(_recoveredCopies)]) {
+        try {
+            localStorage.setItem(key, data);
+            _copyKey = key;
+            delete _recoveredCopies[key];
+            _persisted = state;
+            dropRecoveredCopies();
+            return true;
+        } catch (e) {
+            console.error("Copia locale fallita", e);
         }
-
-        // Migration: ensure all tabs have required fields
-        tabs.forEach(tab => {
-            if (tab.isTitleManual === undefined) tab.isTitleManual = false;
-            if (tab.groupId === undefined) tab.groupId = null;
-        });
-    } catch (e) {
-        console.error("Load failed", e);
     }
+    return false;
+}
+
+function dropRecoveredCopies() {
+    try {
+        Object.keys(_recoveredCopies).forEach(key => {
+            if (localStorage.getItem(key) === _recoveredCopies[key]) localStorage.removeItem(key);
+        });
+        _recoveredCopies = {};
+    } catch (e) { }
+}
+
+/** Restituisce true solo se le note sono state scritte davvero. */
+function saveToStorage() {
+    renderSaveStatus('saving');
+    _saveQueue = _saveQueue.then(async () => {
+        let ok = false;
+        try {
+            if (!_archiveUnreadable && hasArchive()) {
+                await writeArchive();
+                ok = true;
+                if (!differsFrom(_base)) {
+                    try { localStorage.removeItem(_copyKey); } catch (e) { }
+                    dropRecoveredCopies();
+                }
+                notifyOtherWindows();
+            }
+        } catch (e) {
+            console.warn("Archivio non scritto, uso la copia locale", e);
+        }
+        if (!ok) ok = writeLocalCopy();
+        if (!ok) renderSaveStatus('error');
+        else renderSaveStatus(differsFrom(_persisted) ? 'saving' : 'saved');
+        return ok;
+    });
+    return _saveQueue;
+}
+
+/** Da chiamare quando la pagina può sparire. False se resta qualcosa di non scritto. */
+function flushPendingChanges() {
+    if (!differsFrom(_persisted)) return true;
+    clearTimeout(autoSaveTimeout);
+    const ok = writeLocalCopy();
+    saveToStorage();
+    return ok;
+}
+
+function notifyOtherWindows() {
+    if (_storageChannel) {
+        _storageChannel.postMessage('saved');
+    } else {
+        try { localStorage.setItem('minipad_ping', String(_savedAt)); } catch (e) { }
+    }
+}
+
+function syncFromOtherWindow() {
+    _saveQueue = _saveQueue.then(async () => {
+        if (_archiveUnreadable) return;
+        try {
+            const pending = differsFrom(_persisted);
+            absorbArchive(await readArchive());
+            if (!pending) _persisted = _base;
+        } catch (e) {
+            console.warn("Aggiornamento dall'altra finestra fallito", e);
+        }
+    });
+}
+
+function initStorageEvents() {
+    if (typeof BroadcastChannel !== 'undefined') {
+        _storageChannel = new BroadcastChannel('minipad_storage');
+        _storageChannel.onmessage = syncFromOtherWindow;
+    } else {
+        window.addEventListener('storage', (e) => { if (e.key === 'minipad_ping') syncFromOtherWindow(); });
+    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushPendingChanges();
+    });
+    window.addEventListener('pagehide', flushPendingChanges);
+    window.addEventListener('beforeunload', (e) => {
+        if (!flushPendingChanges()) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+    window.addEventListener('online', () => renderSaveStatus());
+    window.addEventListener('offline', () => renderSaveStatus());
+    // Chiede al browser di non cancellare le note quando manca spazio
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+}
+
+function readLocalCopies() {
+    const copies = [];
+    try {
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (!key.startsWith(LOCAL_COPY_PREFIX)) continue;
+            const raw = localStorage.getItem(key);
+            try {
+                const copy = JSON.parse(raw);
+                if (Array.isArray(copy.tabs) && Array.isArray(copy.groups)) copies.push({ ...copy, key, raw });
+            } catch (e) { console.warn("Copia locale illeggibile", key); }
+        }
+    } catch (e) { }
+    return copies.sort((a, b) => b.savedAt - a.savedAt);
+}
+
+function readLegacyList(key) {
+    try {
+        const list = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+}
+
+async function loadFromStorage() {
+    let archive = null;
+    for (const wait of [0, 200, 600]) {
+        if (wait) await new Promise(r => setTimeout(r, wait));
+        try { archive = await readArchive(); break; } catch (e) { console.error("Load failed", e); }
+    }
+    if (!archive) {
+        _archiveUnreadable = true;
+        if (confirm(getStr('archive_unreadable'))) location.reload();
+        return;
+    }
+
+    _base = _persisted = { tabs: archive.tabs, groups: archive.groups };
+    _savedAt = archive.savedAt;
+    let current = {
+        tabs: archive.tabs.length ? archive.tabs : readLegacyList('minipad_tabs'),
+        groups: archive.groups.length ? archive.groups : readLegacyList('minipad_groups')
+    };
+
+    // Una copia nata da questo stesso archivio lo aggiorna; le altre si uniscono senza cancellare nulla
+    let replaced = false;
+    readLocalCopies().forEach(copy => {
+        if (!replaced && copy.base === archive.savedAt && copy.tabs.length > 0) {
+            current = { tabs: copy.tabs, groups: copy.groups };
+            replaced = true;
+        } else {
+            current = {
+                tabs: mergeLists([], current.tabs, copy.tabs),
+                groups: mergeLists([], current.groups, copy.groups)
+            };
+        }
+        _recoveredCopies[copy.key] = copy.raw;
+    });
+    tabs = current.tabs.map(t => ({ ...t }));
+    groups = current.groups.map(g => ({ ...g }));
+
+    // Migration: ensure all tabs have required fields
+    tabs.forEach(tab => {
+        if (tab.isTitleManual === undefined) tab.isTitleManual = false;
+        if (tab.groupId === undefined) tab.groupId = null;
+    });
+    releaseOrphanTabs();
+    if (tabs.length > 0 && differsFrom(_base)) await saveToStorage();
+    else renderSaveStatus('saved');
+}
+
+// ===== Save Status =====
+let _saveState = 'ready';
+let _saveTime = '';
+
+function renderSaveStatus(state) {
+    if (state) _saveState = state;
+    if (state === 'saved' && _savedAt) {
+        _saveTime = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    }
+    const el = document.getElementById('status-right');
+    if (!el || _saveState === 'ready') return;
+    let text = getStr('status_' + _saveState);
+    if (_saveState === 'saved') {
+        if (_saveTime) text += getStr('status_at') + _saveTime;
+        if (navigator.onLine === false) text = 'Offline | ' + text;
+    }
+    el.textContent = text;
+    el.className = 'save-' + _saveState;
+    el.onclick = _saveState === 'error' ? exportBackup : null;
 }
 
 // ===== View Mode Toggling =====
@@ -825,9 +1133,8 @@ function showSavedIndicator() {
     window.saveIndicatorTimeout = setTimeout(() => el.style.opacity = '0', 2000);
 }
 
-function saveNow() { 
-    saveToStorage(); 
-    showSavedIndicator(); 
+async function saveNow() { 
+    if (await saveToStorage()) showSavedIndicator(); 
 }
 
 function clearEditor() {
@@ -932,7 +1239,7 @@ function importFile(event) {
 }
 
 function exportBackup() {
-    const dataStr = JSON.stringify(tabs, null, 2);
+    const dataStr = JSON.stringify({ app: 'minipad', tabs, groups }, null, 2);
     const dateStr = new Date().toISOString().split('T')[0];
     downloadFile(`minipad_backup_${dateStr}.json`, dataStr, "application/json");
     closeAllMenus();
@@ -943,8 +1250,13 @@ async function importBackup(e) {
     if (!file) return;
     const text = await file.text();
     try {
-        const importedTabs = JSON.parse(text);
-        if (Array.isArray(importedTabs) && importedTabs.length > 0) {
+        const data = JSON.parse(text);
+        // I backup vecchi contengono solo l'elenco delle note
+        const importedTabs = (Array.isArray(data) ? data : (data && data.tabs) || [])
+            .filter(t => t && t.id && typeof t.content === 'string');
+        const importedGroups = ((data && data.groups) || [])
+            .filter(g => g && /^group-[\w-]+$/.test(g.id) && typeof g.name === 'string');
+        if (importedTabs.length > 0) {
             if (confirm("Questo unirà le note salvate in questo browser con quelle del backup. Continuare?")) {
                 importedTabs.forEach(t => {
                     const existing = tabs.find(localTab => localTab.id === t.id);
@@ -959,9 +1271,13 @@ async function importBackup(e) {
                         tabs.push(t);
                     }
                 });
-                await saveToStorage();
+                importedGroups.forEach(g => {
+                    if (!groups.some(local => local.id === g.id)) groups.push(g);
+                });
+                releaseOrphanTabs();
+                const saved = await saveToStorage();
                 renderSidebar();
-                alert("Backup importato con successo!");
+                alert(saved ? "Backup importato con successo!" : getStr('status_error'));
             }
         } else {
             alert("File di backup non valido o vuoto.");
