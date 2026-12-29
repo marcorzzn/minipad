@@ -51,12 +51,12 @@
                 selectEl.innerHTML = '';
                 mathGroups.forEach(grp => {
                     const optgroup = document.createElement('optgroup');
-                    optgroup.label = grp.group;
+                    optgroup.label = tr(grp.group);
                     grp.cats.forEach(c => {
                         if (typeof mathCategories !== 'undefined' && mathCategories[c]) {
                             const opt = document.createElement('option');
                             opt.value = c;
-                            opt.textContent = c;
+                            opt.textContent = tr(c);
                             optgroup.appendChild(opt);
                         }
                     });
@@ -69,15 +69,14 @@
                 Object.keys(mathCategories).forEach((catName, index) => {
                     const btn = document.createElement('div');
                     btn.className = `math-tab ${index === 0 ? 'active' : ''}`;
-                    btn.textContent = catName;
+                    btn.textContent = tr(catName);
                     btn.dataset.cat = catName;
                     btn.onclick = () => switchMathTab(catName);
                     tabsContainer.appendChild(btn);
                 });
             }
 
-            const initialCat = (typeof mathCategories !== 'undefined' && Object.keys(mathCategories)[0]) || 'Greco min.';
-            switchMathTab(initialCat);
+            switchMathTab(currentMathCat);
         }
 
         function switchMathTab(catName) {
@@ -98,7 +97,7 @@
             });
 
             if (typeof mathCategories !== 'undefined' && mathCategories[catName]) {
-                renderMathGrid(mathCategories[catName], `${mathCategories[catName].length} simboli`);
+                renderMathGrid(mathCategories[catName], `${mathCategories[catName].length} ${tr('simboli')}`);
             }
         }
 
@@ -129,7 +128,7 @@
                         if (seen.has(key)) return;
                         const matchCmd = item.cmd.toLowerCase().includes(mathSearchQuery);
                         const matchHtml = (item.html || '').toLowerCase().includes(mathSearchQuery);
-                        const matchCat = cat.toLowerCase().includes(mathSearchQuery);
+                        const matchCat = tr(cat).toLowerCase().includes(mathSearchQuery);
                         if (matchCmd || matchHtml || matchCat) {
                             seen.add(key);
                             results.push(item);
@@ -138,7 +137,7 @@
                 });
             }
 
-            renderMathGrid(results, `${results.length} risultati per "${query}"`);
+            renderMathGrid(results, `${results.length} ${tr('risultati per')} "${query}"`);
         }
 
         function clearMathSearch() {
@@ -161,7 +160,7 @@
             grid.innerHTML = '';
 
             if (!items || items.length === 0) {
-                grid.innerHTML = '<div class="mp-math-empty">Nessun simbolo trovato. Prova con "alpha", "int", "sum", "geq", "to"...</div>';
+                grid.innerHTML = '<div class="mp-math-empty">' + tr('Nessun simbolo trovato. Prova con "alpha", "int", "sum", "geq", "to"...') + '</div>';
                 return;
             }
 
@@ -430,7 +429,7 @@
 
         /* --- TABLE BUILDER --- */
         function buildTableMd(rows, cols) {
-            const headerRow = '\n|' + Array.from({ length: cols }, (_, i) => ` Intestazione ${i + 1} |`).join('');
+            const headerRow = '\n|' + Array.from({ length: cols }, (_, i) => ` ${tr('Intestazione')} ${i + 1} |`).join('');
             const separatorRow = '\n|' + ' --- |'.repeat(cols);
             const dataRow = '\n|' + '   |'.repeat(cols);
 
@@ -495,8 +494,8 @@
             const re = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
             const matches = [...text.matchAll(re)];
             countEl.textContent = matches.length > 0
-                ? `${matches.length} risultat${matches.length === 1 ? 'o' : 'i'}`
-                : 'Nessun risultato';
+                ? `${matches.length} ${matches.length === 1 ? tr('risultato') : tr('risultati')}`
+                : tr('Nessun risultato');
         }
         function findAndReplace() {
             const query = document.getElementById('find-input').value;
@@ -506,12 +505,12 @@
             const currentContent = getEditorContent();
             const re = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
             const matches = (currentContent.match(re) || []).length;
-            if (matches === 0) { alert('Nessuna occorrenza trovata.'); return; }
+            if (matches === 0) { alert(tr('Nessuna occorrenza trovata.')); return; }
             const newContent = currentContent.replace(re, replace);
             setEditorContent(newContent);
             handleInput(newContent);
             document.getElementById('find-count').textContent =
-                `${matches} sostituzion${matches === 1 ? 'e' : 'i'} effettuate`;
+                `${matches} ${matches === 1 ? tr('sostituzione effettuata') : tr('sostituzioni effettuate')}`;
         }
 
         /* ─── TOC GENERATOR ──────────────────────────────────────────────── */
@@ -520,8 +519,8 @@
             const content = getEditorContent();
             const lines = content.split('\n');
             const headings = lines.filter(l => /^#{1,6}\s/.test(l));
-            if (headings.length === 0) { alert('Nessun titolo trovato nel documento.'); return; }
-            let toc = '## Indice\n\n';
+            if (headings.length === 0) { alert(tr('Nessun titolo trovato nel documento.')); return; }
+            let toc = `## ${tr('Indice')}\n\n`;
             headings.forEach(h => {
                 const level = h.match(/^(#+)/)[1].length;
                 const text = h.replace(/^#+\s*/, '').trim();

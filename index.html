@@ -361,7 +361,7 @@
             <button class="mp-btn" title="Barrato" onclick="insertMarkdown('~~', '~~')"><svg class="mp-i"><use href="#i-strike"/></svg></button>
             <button class="mp-btn" title="Apice" onclick="insertMarkdown('<sup>', '</sup>')"><svg class="mp-i"><use href="#i-sup"/></svg></button>
             <button class="mp-btn" title="Pedice" onclick="insertMarkdown('<sub>', '</sub>')"><svg class="mp-i"><use href="#i-sub"/></svg></button>
-            <button class="mp-btn" id="text-color-btn" title="Colore Testo" onclick="document.getElementById('text-color-picker').click()"><svg class="mp-i"><use href="#i-color"/></svg></button>
+            <button class="mp-btn" id="text-color-btn" title="Colore del testo" onclick="document.getElementById('text-color-picker').click()"><svg class="mp-i"><use href="#i-color"/></svg></button>
             <input type="color" id="text-color-picker" style="display:none" onchange="insertColor('color', this.value)" value="#000000">
             <button class="mp-btn" id="bg-color-btn" title="Evidenziatore" onclick="document.getElementById('bg-color-picker').click()"><svg class="mp-i"><use href="#i-highlight"/></svg></button>
             <input type="color" id="bg-color-picker" style="display:none" onchange="insertColor('background-color', this.value)" value="#ffff00">
@@ -383,38 +383,38 @@
             <span class="mp-sep"></span>
 
             <!-- Gruppo 6: math + code + table -->
-            <button class="mp-btn" title="Codice inline" onclick="insertMarkdown('`', '`')"><svg class="mp-i"><use href="#i-code"/></svg></button>
-            <button class="mp-btn has-caret" title="Simboli Matematici (π)" onclick="toggleMathBar()"><svg class="mp-i"><use href="#i-math"/></svg></button>
+            <button class="mp-btn" title="Codice nella riga" onclick="insertMarkdown('`', '`')"><svg class="mp-i"><use href="#i-code"/></svg></button>
+            <button class="mp-btn has-caret" title="Simboli matematici (π)" onclick="toggleMathBar()"><svg class="mp-i"><use href="#i-math"/></svg></button>
             <button class="mp-btn has-caret" id="table-menu-btn" title="Tabella" onclick="toggleTableMenu(event)"><svg class="mp-i"><use href="#i-table"/></svg></button>
 
             <span class="mp-sep"></span>
 
             <!-- Gruppo 7: insert -->
-            <button class="mp-btn" title="Citazione (Blockquote)" onclick="insertMarkdown('> ', '')"><svg class="mp-i"><use href="#i-comment"/></svg></button>
+            <button class="mp-btn" title="Citazione" onclick="insertMarkdown('> ', '')"><svg class="mp-i"><use href="#i-comment"/></svg></button>
             <button class="mp-btn" title="Riga orizzontale" onclick="insertHR()"><svg class="mp-i"><use href="#i-hr"/></svg></button>
             <button class="mp-btn" title="Link (Ctrl+K)" onclick="insertLink()"><svg class="mp-i"><use href="#i-link"/></svg></button>
-            <button class="mp-btn" title="HTML inline" onclick="insertMarkdown('<span>', '</span>')"><svg class="mp-i"><use href="#i-html"/></svg></button>
-            <button class="mp-btn" title="Interruzione di Pagina (Stampa)" onclick="insertPageBreak()"><svg class="mp-i"><use href="#i-pagebreak"/></svg></button>
+            <button class="mp-btn" title="HTML nella riga" onclick="insertMarkdown('<span>', '</span>')"><svg class="mp-i"><use href="#i-html"/></svg></button>
+            <button class="mp-btn" title="Salto pagina (stampa)" onclick="insertPageBreak()"><svg class="mp-i"><use href="#i-pagebreak"/></svg></button>
 
             <span class="mp-sep"></span>
 
             <!-- Gruppo 8: diagrammi Mermaid & Chat Indexer -->
             <button class="mp-btn" id="btn-diagram-main" title="Diagrammi Mermaid" onclick="openDiagramModal(event)"><svg class="mp-i"><use href="#i-diagram"/></svg></button>
-            <button class="mp-btn" id="btn-chat-indexer" title="Indicizza Chat (Conversazione AI)" onclick="openChatIndexerModal()"><svg class="mp-i"><use href="#i-chat-index"/></svg></button>
+            <button class="mp-btn" id="btn-chat-indexer" title="Indicizza conversazione AI" onclick="openChatIndexerModal()"><svg class="mp-i"><use href="#i-chat-index"/></svg></button>
 
             <!-- Distanziatore flessibile: espande automaticamente la barra riempiendo tutto lo spazio verso destra -->
             <div class="mp-toolbar-spacer"></div>
 
             <!-- Gruppo 9: vista pannello -->
-            <button class="mp-btn is-active" id="view-split-btn" title="Vista Divisa" onclick="toggleView('split')"><svg class="mp-i"><use href="#i-panel-split"/></svg></button>
-            <button class="mp-btn" id="view-editor-btn" title="Solo Editor" onclick="toggleView('editor')"><svg class="mp-i"><use href="#i-panel-edit"/></svg></button>
-            <button class="mp-btn" id="view-preview-btn" title="Solo Anteprima" onclick="toggleView('preview')"><svg class="mp-i"><use href="#i-panel-preview"/></svg></button>
+            <button class="mp-btn is-active" id="view-split-btn" title="Vista divisa" onclick="toggleView('split')"><svg class="mp-i"><use href="#i-panel-split"/></svg></button>
+            <button class="mp-btn" id="view-editor-btn" title="Solo editor" onclick="toggleView('editor')"><svg class="mp-i"><use href="#i-panel-edit"/></svg></button>
+            <button class="mp-btn" id="view-preview-btn" title="Solo anteprima" onclick="toggleView('preview')"><svg class="mp-i"><use href="#i-panel-preview"/></svg></button>
 
             <span class="mp-sep"></span>
 
             <!-- Gruppo 10: meta (cerca, indice, indicatore) -->
             <button class="mp-btn" id="btn-find" title="Cerca (Ctrl+F)" onclick="toggleFindBar()"><svg class="mp-i"><use href="#i-search"/></svg></button>
-            <button class="mp-btn" id="btn-toc" title="Genera Indice (TOC)" onclick="generateTOC()"><svg class="mp-i"><use href="#i-toc"/></svg></button>
+            <button class="mp-btn" id="btn-toc" title="Genera indice" onclick="generateTOC()"><svg class="mp-i"><use href="#i-toc"/></svg></button>
             <button class="mp-btn" id="btn-chat-panel" title="Indice Conversazione (Pannello)" onclick="toggleChatIndexPanel()"><svg class="mp-i"><use href="#i-chat-index"/></svg></button>
             <span id="save-indicator" class="mp-save-toast">Salvato</span>
 
@@ -422,15 +422,15 @@
 
             <!-- Gruppo 11: lingua + tema + dark + zen -->
             <button class="mp-btn" id="lang-toggle-btn" title="Lingua / Language" onclick="toggleLanguage()"><strong style="font-size:11px;" id="lang-label">IT</strong></button>
-            <button class="mp-btn" id="theme-toggle-btn" title="Cambia Colori (Tema)" onclick="cycleTheme()"><svg class="mp-i"><use href="#i-palette"/></svg></button>
-            <button class="mp-btn" id="dark-toggle-btn" title="Modalità Scura" onclick="toggleDarkMode()"><svg class="mp-i"><use href="#i-sun"/></svg></button>
-            <button class="mp-btn" id="zen-toggle-btn" title="Schermo Intero (Zen)" onclick="toggleZenMode()"><svg class="mp-i"><use href="#i-fullscreen"/></svg></button>
+            <button class="mp-btn" id="theme-toggle-btn" title="Cambia colori (tema)" onclick="cycleTheme()"><svg class="mp-i"><use href="#i-palette"/></svg></button>
+            <button class="mp-btn" id="dark-toggle-btn" title="Modalità scura" onclick="toggleDarkMode()"><svg class="mp-i"><use href="#i-sun"/></svg></button>
+            <button class="mp-btn" id="zen-toggle-btn" title="Schermo intero (Zen)" onclick="toggleZenMode()"><svg class="mp-i"><use href="#i-fullscreen"/></svg></button>
         </div>
 
         <!-- FILE DROPDOWN MENU -->
         <div id="file-menu" class="dropdown-menu">
             <div class="dropdown-item" data-i18n="new" onclick="newNote(); closeAllMenus();">Nuova Scheda</div>
-            <div class="dropdown-item" data-i18n="save_title" onclick="saveNow(); closeAllMenus();">Salva Ora (Ctrl+S)</div>
+            <div class="dropdown-item" data-i18n="save_title" onclick="saveNow(); closeAllMenus();">Salva (Ctrl+S)</div>
             <div class="dropdown-item" data-i18n="clear_editor" onclick="clearEditor(); closeAllMenus();">Svuota Editor</div>
             <div class="dropdown-item" data-i18n="versions" onclick="openVersions(); closeAllMenus();">Versioni precedenti</div>
             <div class="dropdown-divider"></div>
@@ -444,14 +444,14 @@
             <div class="dropdown-item" data-i18n="backup_json" onclick="exportBackup(); closeAllMenus();">Backup JSON</div>
             <div class="dropdown-item" data-i18n="restore_backup" onclick="document.getElementById('import-backup').click(); closeAllMenus();">Ripristina Backup</div>
             <div class="dropdown-divider"></div>
-            <div class="dropdown-item" data-i18n="print_doc" onclick="openPrintModal('print'); closeAllMenus();">Stampa / Opzioni PDF…</div>
-            <div class="dropdown-item" data-i18n="export_pdf" onclick="openPrintModal('pdf'); closeAllMenus();">Esporta PDF Diretto…</div>
+            <div class="dropdown-item" data-i18n="print_doc" onclick="openPrintModal('print'); closeAllMenus();">Stampa…</div>
+            <div class="dropdown-item" data-i18n="export_pdf" onclick="openPrintModal('pdf'); closeAllMenus();">Esporta PDF</div>
             <div class="dropdown-item" data-i18n="insert_pagebreak" onclick="insertPageBreak(); closeAllMenus();">Inserisci Salto Pagina</div>
             <div class="dropdown-divider"></div>
             <div class="dropdown-item" data-i18n="index_chat" onclick="openChatIndexerModal(); closeAllMenus();">Indicizza Conversazione AI…</div>
             <div class="dropdown-item" data-i18n="chat_panel" onclick="toggleChatIndexPanel(); closeAllMenus();">Indice Conversazione (Pannello)</div>
             <div class="dropdown-divider"></div>
-            <div class="dropdown-item" data-i18n="btn_guida" onclick="openHelp(); closeAllMenus();">Guida</div>
+            <div class="dropdown-item" data-i18n="btn_guida" onclick="openHelp(); closeAllMenus();">Informazioni / Guida</div>
             <div class="dropdown-divider" id="install-divider" style="display:none;"></div>
             <div class="dropdown-item" id="install-btn" style="display:none;" onclick="installPWA(); closeAllMenus();">Installa minipad</div>
         </div>
@@ -465,28 +465,28 @@
             <div class="dropdown-item" onclick="applyHeading(5); closeAllMenus();"><strong style="font-size:11px;">Titolo H5</strong></div>
             <div class="dropdown-item" onclick="applyHeading(6); closeAllMenus();"><strong style="font-size:10px;">Titolo H6</strong></div>
             <div class="dropdown-divider"></div>
-            <div class="dropdown-item" onclick="applyHeading(0); closeAllMenus();">Paragrafo Normale</div>
-            <div class="dropdown-item" onclick="insertMarkdown('> ', ''); closeAllMenus();">Citazione (Blockquote)</div>
+            <div class="dropdown-item" onclick="applyHeading(0); closeAllMenus();">Paragrafo normale</div>
+            <div class="dropdown-item" onclick="insertMarkdown('> ', ''); closeAllMenus();">Citazione</div>
         </div>
 
         <!-- LISTS DROPDOWN MENU -->
         <div id="list-menu" class="dropdown-menu">
-            <div class="dropdown-item" onclick="applyList('- '); closeAllMenus();">Elenco Puntato</div>
-            <div class="dropdown-item" onclick="applyList('* '); closeAllMenus();">Elenco con Asterisco</div>
-            <div class="dropdown-item" onclick="applyList('+ '); closeAllMenus();">Elenco con Più</div>
+            <div class="dropdown-item" onclick="applyList('- '); closeAllMenus();">Elenco puntato</div>
+            <div class="dropdown-item" onclick="applyList('* '); closeAllMenus();">Elenco con asterisco</div>
+            <div class="dropdown-item" onclick="applyList('+ '); closeAllMenus();">Elenco con più</div>
             <div class="dropdown-divider"></div>
-            <div class="dropdown-item" onclick="applyList('1. '); closeAllMenus();">Elenco Numerato</div>
+            <div class="dropdown-item" onclick="applyList('1. '); closeAllMenus();">Elenco numerato</div>
             <div class="dropdown-divider"></div>
-            <div class="dropdown-item" onclick="applyList('- [ ] '); closeAllMenus();">Checklist Vuota</div>
-            <div class="dropdown-item" onclick="applyList('- [x] '); closeAllMenus();">Checklist Completata</div>
+            <div class="dropdown-item" onclick="applyList('- [ ] '); closeAllMenus();">Casella vuota</div>
+            <div class="dropdown-item" onclick="applyList('- [x] '); closeAllMenus();">Casella spuntata</div>
         </div>
 
         <!-- TABLE DROPDOWN MENU -->
         <div id="table-menu" class="dropdown-menu">
-            <div class="dropdown-item" onclick="insertTable(2,2); closeAllMenus();">2×2 Tabella</div>
-            <div class="dropdown-item" onclick="insertTable(3,3); closeAllMenus();">3×3 Tabella</div>
-            <div class="dropdown-item" onclick="insertTable(4,4); closeAllMenus();">4×4 Tabella</div>
-            <div class="dropdown-item" onclick="insertTable(3,5); closeAllMenus();">3×5 Tabella</div>
+            <div class="dropdown-item" onclick="insertTable(2,2); closeAllMenus();">Tabella 2×2</div>
+            <div class="dropdown-item" onclick="insertTable(3,3); closeAllMenus();">Tabella 3×3</div>
+            <div class="dropdown-item" onclick="insertTable(4,4); closeAllMenus();">Tabella 4×4</div>
+            <div class="dropdown-item" onclick="insertTable(3,5); closeAllMenus();">Tabella 3×5</div>
             <div class="dropdown-divider"></div>
             <div class="dropdown-row">
                 <input type="number" id="custom-table-rows" class="mp-field" value="4" min="1" max="20" aria-label="Righe">
@@ -526,7 +526,7 @@
                 </div>
                 <div class="mp-math-right">
                     <span id="math-count-badge" class="mp-math-badge"></span>
-                    <button class="mp-modal-close" onclick="toggleMathBar()" title="Chiudi pannello formule"><svg class="mp-i"><use href="#i-close"/></svg></button>
+                    <button class="mp-modal-close" onclick="toggleMathBar()" title="Chiudi"><svg class="mp-i"><use href="#i-close"/></svg></button>
                 </div>
             </div>
             <div class="math-tabs" id="math-tabs-container"></div>
@@ -573,7 +573,7 @@
                 </div>
 
                 <!-- Zen Mode Exit Button -->
-                <div class="zen-btn" onclick="toggleZenMode()" title="Esci modalità Zen">
+                <div class="zen-btn" onclick="toggleZenMode()" title="Esci dallo schermo intero">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-color)"
                         stroke-width="2">
                         <path
@@ -589,11 +589,11 @@
                         <button id="backup-now" onclick="exportBackup()"></button>
                         <button id="backup-later" onclick="postponeBackup()">&times;</button>
                     </span>
-                    <span id="status-right">minipad ready</span>
+                    <span id="status-right"></span>
                 </div>
             </div> <!-- End workspace-wrapper -->
             <!-- ===== PANNELLO LATERALE INDICE CONVERSAZIONE ===== -->
-            <aside class="mp-chat-index-panel" id="chat-index-panel" aria-label="Indice Conversazione">
+            <aside class="mp-chat-index-panel" id="chat-index-panel" aria-label="Indice della conversazione">
                 <div class="mp-chat-index-header">
                     <div class="mp-chat-index-title">
                         <svg class="mp-i"><use href="#i-chat-index"/></svg>
@@ -602,10 +602,10 @@
                     <div class="mp-chat-index-actions">
                         <button class="mp-modal-close" title="Turno precedente (Alt+↑)" aria-label="Turno precedente" onclick="gotoChatTurn(-1)"><svg class="mp-i mp-i-up"><use href="#i-caret"/></svg></button>
                         <button class="mp-modal-close" title="Turno successivo (Alt+↓)" aria-label="Turno successivo" onclick="gotoChatTurn(1)"><svg class="mp-i"><use href="#i-caret"/></svg></button>
-                        <button class="mp-modal-close" title="Formatta la nota corrente come conversazione indicizzata (un titolo per turno)" onclick="formatChatNote()"><svg class="mp-i"><use href="#i-toc"/></svg></button>
-                        <button class="mp-modal-close" title="Aggiorna Indice dal testo corrente" onclick="refreshFromEditor()"><svg class="mp-i"><use href="#i-refresh"/></svg></button>
-                        <button class="mp-modal-close" title="Copia Indice Markdown" onclick="copyTocMarkdown()"><svg class="mp-i"><use href="#i-link"/></svg></button>
-                        <button class="mp-modal-close" title="Chiudi Pannello" onclick="toggleChatIndexPanel(false)"><svg class="mp-i"><use href="#i-close"/></svg></button>
+                        <button class="mp-modal-close" title="Formatta la nota come conversazione (un titolo per turno)" onclick="formatChatNote()"><svg class="mp-i"><use href="#i-toc"/></svg></button>
+                        <button class="mp-modal-close" title="Aggiorna l'indice" onclick="refreshFromEditor()"><svg class="mp-i"><use href="#i-refresh"/></svg></button>
+                        <button class="mp-modal-close" title="Copia l'indice in Markdown" onclick="copyTocMarkdown()"><svg class="mp-i"><use href="#i-link"/></svg></button>
+                        <button class="mp-modal-close" title="Chiudi" onclick="toggleChatIndexPanel(false)"><svg class="mp-i"><use href="#i-close"/></svg></button>
                     </div>
                 </div>
                 <div class="mp-chat-index-search">
@@ -641,11 +641,11 @@
                     <li><strong>Markdown</strong>: Usa la barra in alto o scrivi direttamente
                         <code>**grassetto**</code>, <code>*corsivo*</code>, <code># Titolo</code>.
                     </li>
-                    <li><strong>Tabelle</strong>: Fai clic sul tasto <strong>Tab</strong> per inserire rapidamente
+                    <li><strong>Tabelle</strong>: Fai clic sul tasto <strong>Tabella</strong> per inserire rapidamente
                         tabelle ridimensionabili.</li>
-                    <li><strong>Zen Mode</strong>: Nascondi l'interfaccia e concentrati solo sul testo.</li>
-                    <li><strong>AI & Formule (Pasting)</strong>: Incolla testi generati da intelligenze artificiali
-                        (come ChatGPT, Gemini, Claude). minipad individua e renderizza in automatico le espressioni
+                    <li><strong>Schermo intero (Zen)</strong>: Nascondi l'interfaccia e concentrati solo sul testo.</li>
+                    <li><strong>Formule dalle AI</strong>: Incolla testi generati da intelligenze artificiali
+                        (come ChatGPT, Gemini, Claude). minipad riconosce e mostra in automatico le espressioni
                         matematiche esportate dalle AI con <code>\[ ... \]</code>, <code>\( ... \)</code>,
                         <code>$$ ... $$</code> e <code>$ ... $</code> per farti vedere subito la formula corretta!
                     </li>
@@ -685,10 +685,10 @@
                     <li><strong>Markdown</strong>: Use the formatting toolbar or write directly using
                         <code>**bold**</code>, <code>*italic*</code>, and <code># Title</code>.
                     </li>
-                    <li><strong>Tables</strong>: Click the <strong>Tab</strong> button to quickly generate resizable
+                    <li><strong>Tables</strong>: Click the <strong>Table</strong> button to quickly generate resizable
                         tables.</li>
-                    <li><strong>Zen Mode</strong>: Hide the UI instantly and immerse yourself in writing.</li>
-                    <li><strong>AI & Math Tools (Pasting)</strong>: Seamlessly paste answers from AI tools (like
+                    <li><strong>Full screen (Zen)</strong>: Hide the UI instantly and immerse yourself in writing.</li>
+                    <li><strong>Formulas from AI tools</strong>: Seamlessly paste answers from AI tools (like
                         ChatGPT, Gemini, Claude). minipad automatically intercepts and renders math notation using
                         <code>\[ ... \]</code>, <code>\( ... \)</code>, <code>$$ ... $$</code>, and
                         <code>$ ... $</code>
@@ -702,15 +702,15 @@
                     <li><strong>Trash</strong>: in the notes sidebar, it keeps the last 20 deleted notes.</li>
                     <li><strong>File &gt; Previous versions</strong>: recover deleted text, even after closing
                         minipad.</li>
-                    <li><strong>File &gt; Backup JSON</strong>: download all your notes in one file. Your notes are only
+                    <li><strong>File &gt; JSON Backup</strong>: download all your notes in one file. Your notes are only
                         in this browser: keep the file somewhere else too.</li>
                 </ul>
                 <h3>Keyboard Shortcuts</h3>
                 <ul>
-                    <li><code>Ctrl+S</code>: Save document strictly locally</li>
+                    <li><code>Ctrl+S</code>: Save the document in the browser</li>
                     <li><code>Ctrl+B</code> / <code>Ctrl+I</code>: Bold / Italic</li>
-                    <li><code>Ctrl+K</code>: Insert Link URL</li>
-                    <li><code>Ctrl+F</code>: Native Find and Replace menu</li>
+                    <li><code>Ctrl+K</code>: Insert link</li>
+                    <li><code>Ctrl+F</code>: Find and replace in the editor</li>
                 </ul>
                 <h3>Math (LaTeX) and Diagrams</h3>
                 <p>Insert complex formulas by wrapping them in <code>$</code> (inline) or <code>$$</code> (block).
@@ -741,8 +741,8 @@
                 <!-- Colonna Sinistra: Anteprima Live del Foglio A4 -->
                 <div class="mp-print-preview-col">
                     <div class="mp-print-preview-bar">
-                        <span style="font-weight:600;">Anteprima Foglio A4</span>
-                        <span id="print-preview-badge" class="mp-print-preview-badge">A4 Verticale, 15 mm</span>
+                        <span style="font-weight:600;">Anteprima foglio A4</span>
+                        <span id="print-preview-badge" class="mp-print-preview-badge">A4 verticale, 15 mm</span>
                     </div>
                     <div class="mp-print-preview-stage">
                         <div class="mp-print-sheet" id="print-sheet-preview">
@@ -756,7 +756,7 @@
                     <div class="mp-print-form">
                         <div class="mp-print-grid">
                             <div class="mp-print-field">
-                                <label for="print-opt-margins">Margini Foglio:</label>
+                                <label for="print-opt-margins">Margini:</label>
                                 <select id="print-opt-margins" class="mp-print-select" onchange="updatePrintPreview()">
                                     <option value="compact">Stretti (10 mm)</option>
                                     <option value="normal" selected>Normali (15 mm)</option>
@@ -767,40 +767,40 @@
                             <div class="mp-print-field">
                                 <label for="print-opt-orientation">Orientamento:</label>
                                 <select id="print-opt-orientation" class="mp-print-select" onchange="updatePrintPreview()">
-                                    <option value="portrait" selected>Verticale (Portrait A4)</option>
-                                    <option value="landscape">Orizzontale (Landscape A4)</option>
+                                    <option value="portrait" selected>Verticale</option>
+                                    <option value="landscape">Orizzontale</option>
                                 </select>
                             </div>
                             <div class="mp-print-field">
-                                <label for="print-opt-fontfamily">Famiglia Caratteri:</label>
+                                <label for="print-opt-fontfamily">Carattere:</label>
                                 <select id="print-opt-fontfamily" class="mp-print-select" onchange="updatePrintPreview()">
-                                    <option value="sans" selected>Moderno Sans-serif</option>
-                                    <option value="serif">Classico con Grazie (Serif)</option>
-                                    <option value="mono">Tecnico Monospazio</option>
+                                    <option value="sans" selected>Moderno (senza grazie)</option>
+                                    <option value="serif">Classico (con grazie)</option>
+                                    <option value="mono">Monospazio</option>
                                 </select>
                             </div>
                             <div class="mp-print-field">
-                                <label for="print-opt-fontsize">Dimensione Testo:</label>
+                                <label for="print-opt-fontsize">Dimensione del testo:</label>
                                 <select id="print-opt-fontsize" class="mp-print-select" onchange="updatePrintPreview()">
                                     <option value="compact">Compatto (10.5 pt)</option>
-                                    <option value="normal" selected>Standard (12 pt)</option>
+                                    <option value="normal" selected>Normale (12 pt)</option>
                                     <option value="large">Grande (13.5 pt)</option>
                                 </select>
                             </div>
                             <div class="mp-print-field">
-                                <label for="print-opt-lineheight">Interlinea (Spaziatura):</label>
+                                <label for="print-opt-lineheight">Interlinea:</label>
                                 <select id="print-opt-lineheight" class="mp-print-select" onchange="updatePrintPreview()">
                                     <option value="compact">Compatta (1.4)</option>
-                                    <option value="normal" selected>Standard (1.6)</option>
+                                    <option value="normal" selected>Normale (1.6)</option>
                                     <option value="relaxed">Ampia (1.85)</option>
                                 </select>
                             </div>
                             <div class="mp-print-field">
-                                <label for="print-opt-theme">Stile Impaginazione:</label>
+                                <label for="print-opt-theme">Stile:</label>
                                 <select id="print-opt-theme" class="mp-print-select" onchange="updatePrintPreview()">
-                                    <option value="clean" selected>Pulito con accenti</option>
-                                    <option value="academic">Accademico B&amp;W (Stampa)</option>
-                                    <option value="formal">Editoriale Formale</option>
+                                    <option value="clean" selected>Pulito con accenti di colore</option>
+                                    <option value="academic">Accademico in bianco e nero</option>
+                                    <option value="formal">Editoriale formale</option>
                                 </select>
                             </div>
                         </div>
@@ -808,34 +808,34 @@
                         <div class="mp-print-checks">
                             <label class="mp-print-check">
                                 <input type="checkbox" id="print-opt-avoid-breaks" checked onchange="updatePrintPreview()">
-                                <span>Anti-spezzamento blocchi (formule, diagrammi, tabelle, liste)</span>
+                                <span>Non spezzare formule, diagrammi, tabelle e liste</span>
                             </label>
                             <label class="mp-print-check">
                                 <input type="checkbox" id="print-opt-header-title" checked onchange="updatePrintPreview()">
-                                <span>Mostra intestazione con titolo del documento</span>
+                                <span>Mostra il titolo del documento in alto</span>
                             </label>
                             <label class="mp-print-check">
                                 <input type="checkbox" id="print-opt-footer-date" checked onchange="updatePrintPreview()">
-                                <span>Mostra piè di pagina con data e ora di generazione</span>
+                                <span>Mostra data e ora in fondo</span>
                             </label>
                             <label class="mp-print-check">
                                 <input type="checkbox" id="print-opt-h1-break" onchange="updatePrintPreview()">
-                                <span>Inizia ogni capitolo (Titolo H1) su una nuova pagina</span>
+                                <span>Inizia ogni capitolo (titolo H1) su una nuova pagina</span>
                             </label>
                         </div>
 
                         <div class="mp-print-tip" id="print-modal-tip">
-                            L'anteprima a sinistra mostra il rendering fedele in scala A4. Per il miglior risultato vettoriale premi <strong>"Stampa / Salva PDF"</strong>.
+                            
                         </div>
                     </div>
                 </div>
             </div>
             <div class="mp-modal-footer">
-                <button class="mp-modal-btn" type="button" onclick="insertPageBreak(); updatePrintPreview();" title="Inserisci una linea di salto pagina nel documento">Inserisci Salto Pagina</button>
+                <button class="mp-modal-btn" type="button" onclick="insertPageBreak(); updatePrintPreview();" title="Inserisci un salto pagina nella nota">Inserisci Salto Pagina</button>
                 <div style="flex:1;"></div>
                 <button class="mp-modal-btn" type="button" onclick="closePrintModal()">Annulla</button>
-                <button class="mp-modal-btn" id="btn-print-direct-pdf" type="button" onclick="confirmPrintDocument('direct-pdf')" title="Scarica direttamente il file PDF">Scarica PDF Diretto</button>
-                <button class="mp-modal-btn is-primary" id="btn-print-confirm" type="button" onclick="confirmPrintDocument('print')" title="Apri il dialogo per la stampa o il salvataggio in PDF vettoriale">Stampa / Salva PDF</button>
+                <button class="mp-modal-btn" id="btn-print-direct-pdf" type="button" onclick="confirmPrintDocument('direct-pdf')" title="Scarica direttamente il file PDF">Scarica PDF</button>
+                <button class="mp-modal-btn is-primary" id="btn-print-confirm" type="button" onclick="confirmPrintDocument('print')" title="Apri la finestra di stampa del browser, da cui puoi anche salvare in PDF">Stampa / Salva PDF</button>
             </div>
         </div>
     </div>
@@ -877,31 +877,34 @@
     <div class="mp-modal-overlay" id="chat-indexer-modal-overlay" onclick="if(event.target===this)closeChatIndexerModal()">
         <div class="mp-modal mp-modal-chat-indexer" role="dialog" aria-modal="true" aria-labelledby="chat-indexer-title">
             <div class="mp-modal-header">
-                <h2 id="chat-indexer-title">Indicizza Conversazione AI</h2>
+                <h2 id="chat-indexer-title">Indicizza conversazione AI</h2>
                 <button class="mp-modal-close" title="Chiudi" onclick="closeChatIndexerModal()"><svg class="mp-i"><use href="#i-close"/></svg></button>
             </div>
             <div class="mp-modal-body" style="padding:14px 18px;">
-                <p style="font-size:12px;margin:0 0 10px 0;color:var(--mp-text-muted);">
-                    Apri la chat (ChatGPT, Claude, Gemini, DeepSeek…), premi <kbd>Ctrl</kbd>+<kbd>A</kbd> e <kbd>Ctrl</kbd>+<kbd>C</kbd>, poi incolla qui: domande e risposte vengono riconosciute dalla pagina stessa, le formule restano LaTeX e ogni domanda diventa una voce dell'indice. Funziona anche con chat trascritte (<code>Utente:</code> / <code>Assistente:</code>, <code>Hai detto:</code>…) o con testo libero con titoli <code>#</code>.
+                <p id="chat-info-it" style="font-size:12px;margin:0 0 10px 0;color:var(--mp-text-muted);">
+                    Apri la chat (ChatGPT, Claude, Gemini, DeepSeek…), premi <kbd>Ctrl</kbd>+<kbd>A</kbd> e <kbd>Ctrl</kbd>+<kbd>C</kbd>, poi incolla qui: domande e risposte vengono riconosciute da sole, le formule restano LaTeX e ogni domanda diventa una voce dell'indice. Funziona anche con chat trascritte (<code>Utente:</code> / <code>Assistente:</code>, <code>Hai detto:</code>…) o con testo libero con titoli <code>#</code>.
+                </p>
+                <p id="chat-info-en" style="font-size:12px;margin:0 0 10px 0;color:var(--mp-text-muted);display:none;">
+                    Open the chat (ChatGPT, Claude, Gemini, DeepSeek…), press <kbd>Ctrl</kbd>+<kbd>A</kbd> and <kbd>Ctrl</kbd>+<kbd>C</kbd>, then paste it here: questions and answers are recognized automatically, formulas stay in LaTeX and each question becomes an index entry. It also works with transcribed chats (<code>User:</code> / <code>Assistant:</code>, <code>You said:</code>…) or free text with <code>#</code> headings.
                 </p>
                 <textarea id="chat-indexer-input" class="mp-chat-textarea" placeholder="Incolla qui la chat (Ctrl+V)…"></textarea>
                 <div id="chat-indexer-detect" class="mp-chat-detect" aria-live="polite"></div>
 
                 <div class="mp-chat-options-grid">
                     <div class="mp-chat-field">
-                        <label for="chat-opt-toc-mode">Visualizzazione Indice:</label>
+                        <label for="chat-opt-toc-mode">Dove mostrare l'indice:</label>
                         <select id="chat-opt-toc-mode" class="mp-chat-select">
-                            <option value="panel" selected>Pannello Laterale Interattivo (Consigliato)</option>
-                            <option value="doc">Inserisci TOC all'inizio del documento</option>
-                            <option value="both">Entrambi (Pannello + TOC nel testo)</option>
+                            <option value="panel" selected>Pannello laterale (consigliato)</option>
+                            <option value="doc">Nel testo, all'inizio</option>
+                            <option value="both">Entrambi</option>
                         </select>
                     </div>
                     <div class="mp-chat-field">
-                        <label for="chat-opt-target">Destinazione Documento:</label>
+                        <label for="chat-opt-target">Dove mettere la conversazione:</label>
                         <select id="chat-opt-target" class="mp-chat-select">
-                            <option value="replace" selected>Sostituisci documento corrente</option>
-                            <option value="append">Accoda alla fine del documento</option>
-                            <option value="new">Crea una nuova scheda / nota</option>
+                            <option value="replace" selected>Al posto della nota corrente</option>
+                            <option value="append">In fondo alla nota corrente</option>
+                            <option value="new">In una nuova nota</option>
                         </select>
                     </div>
                 </div>
@@ -909,14 +912,14 @@
                 <div style="margin-top:10px;">
                     <label class="mp-print-check" style="font-size:12px;display:flex;align-items:center;gap:8px;">
                         <input type="checkbox" id="chat-opt-format-turns" checked>
-                        <span>Formatta turni Utente / Assistente con stili tipografici dedicati</span>
+                        <span>Dividi il testo in turni Utente / Assistente</span>
                     </label>
                 </div>
             </div>
             <div class="mp-modal-footer">
                 <div style="flex:1;"></div>
                 <button class="mp-modal-btn" type="button" onclick="closeChatIndexerModal()">Annulla</button>
-                <button class="mp-modal-btn is-primary" type="button" onclick="applyIndexedChat()">Analizza &amp; Indicizza</button>
+                <button class="mp-modal-btn is-primary" type="button" onclick="applyIndexedChat()">Analizza e indicizza</button>
             </div>
         </div>
     </div>

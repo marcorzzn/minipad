@@ -13,7 +13,11 @@ function toggleLanguage() {
     renderSidebar(); // Redraw UI tabs
 }
 
+// I testi fissi si raccolgono adesso: più tardi in pagina ci sono anche le note
+trackTexts(document.body);
+
 function applyLanguage() {
+    translatePage();
     // Translate all elements with data-i18n attribute
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
@@ -28,7 +32,7 @@ function applyLanguage() {
     if (btnDiagram) btnDiagram.title = getStr('diagram_title');
 
     const sInd = document.getElementById('save-indicator');
-    if (sInd && (sInd.textContent === i18n['it']['saved_indicator'] || sInd.textContent === i18n['en']['saved_indicator'])) sInd.textContent = getStr('saved_indicator');
+    if (sInd) sInd.textContent = getStr('saved_indicator');
 
     const btnGuida = document.getElementById('btn-guida');
     if (btnGuida) btnGuida.title = getStr('btn_guida');
@@ -40,6 +44,8 @@ function applyLanguage() {
     // Update EasyMDE placeholder if initialized
     if (easyMDE) {
         easyMDE.options.placeholder = getStr('placeholder');
+        if (easyMDE.codemirror.setOption) easyMDE.codemirror.setOption('placeholder', getStr('placeholder'));
+        updateStats();
     }
 
     // Find bar
@@ -63,17 +69,16 @@ function applyLanguage() {
     renderSaveStatus();
     renderBackupReminder();
 
-    const helpIt = document.getElementById('help-it');
-    const helpEn = document.getElementById('help-en');
-    if (helpIt && helpEn) {
-        if (currentLang === 'it') {
-            helpIt.style.display = 'block';
-            helpEn.style.display = 'none';
-        } else {
-            helpIt.style.display = 'none';
-            helpEn.style.display = 'block';
-        }
-    }
+    ['help', 'chat-info'].forEach(id => {
+        ['it', 'en'].forEach(lang => {
+            const el = document.getElementById(`${id}-${lang}`);
+            if (el) el.style.display = lang === currentLang ? 'block' : 'none';
+        });
+    });
+
+    initMathToolbar();
+    const chatPanel = document.getElementById('chat-index-panel');
+    if (chatPanel?.classList.contains('is-open')) refreshFromEditor();
 }
 
 // tabs, groups e activeTabId sono inizializzati in data.js
@@ -84,7 +89,6 @@ let previewTimeout = null;
 async function init() {
     if (typeof MiniPadSmartPaste !== 'undefined') MiniPadSmartPaste.init();
     if (typeof MiniPadPreview !== 'undefined') MiniPadPreview.init();
-    initMathToolbar();
 
     try {
         const savedLang = localStorage.getItem('minipad_lang');

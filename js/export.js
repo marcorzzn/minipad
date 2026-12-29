@@ -616,7 +616,7 @@ ${body}
      ============================================================ */
   async function exportPDF(content, name, options) {
     if (typeof html2pdf === 'undefined') {
-      alert('Export PDF non disponibile: libreria html2pdf non caricata. Puoi usare "Stampa / Salva PDF" per salvare via browser.');
+      alert(tr('PDF non disponibile: un componente non è stato caricato. Puoi usare "Stampa / Salva PDF".'));
       return;
     }
     const opts = Object.assign({
@@ -672,7 +672,7 @@ ${body}
       html += `
         <div style="border-bottom:1px solid #ccc;padding-bottom:6px;margin-bottom:18px;display:flex;justify-content:space-between;font-size:0.85em;color:#666;">
           <strong>${escapeHtml(name || 'minipad')}</strong>
-          <span>${new Date().toLocaleDateString('it-IT')}</span>
+          <span>${new Date().toLocaleDateString(uiLocale())}</span>
         </div>
       `;
     }
@@ -682,8 +682,8 @@ ${body}
     if (opts.footerDate) {
       html += `
         <div style="border-top:1px solid #ccc;padding-top:6px;margin-top:24px;display:flex;justify-content:space-between;font-size:0.8em;color:#777;">
-          <span>minipad — Documento esportato</span>
-          <span>${new Date().toLocaleDateString('it-IT')} ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</span>
+          <span>minipad — ${tr('Documento esportato')}</span>
+          <span>${new Date().toLocaleDateString(uiLocale())} ${new Date().toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' })}</span>
         </div>
       `;
     }
@@ -717,7 +717,7 @@ ${body}
       }).from(holder).save();
     } catch (e) {
       console.error('[Export] PDF fallito', e);
-      alert("Errore durante l'esportazione PDF: " + e.message);
+      alert(tr("Errore durante l'esportazione PDF:") + ' ' + e.message);
     } finally {
       if (holder.parentNode) document.body.removeChild(holder);
     }
@@ -788,7 +788,7 @@ ${body}
     const body = MiniPadPreview.renderToHTML(content);
     const w = window.open('', '_blank');
     if (!w) {
-      alert('Blocca-popup attivo: consenti i popup per stampare o salvare in PDF.');
+      alert(tr('Il browser ha bloccato la finestra: consenti i popup per stampare o salvare in PDF.'));
       return;
     }
 
@@ -953,15 +953,15 @@ ${body}
 <body>
 ${opts.headerTitle ? `
   <div class="mp-print-header">
-    <strong>${escapeHtml(name || 'Documento')}</strong>
-    <span>${new Date().toLocaleDateString('it-IT')}</span>
+    <strong>${escapeHtml(name || tr('Documento'))}</strong>
+    <span>${new Date().toLocaleDateString(uiLocale())}</span>
   </div>
 ` : ''}
 ${body}
 ${opts.footerDate ? `
   <div class="mp-print-footer">
-    <span>minipad — Documento formattato</span>
-    <span>Generato il ${new Date().toLocaleDateString('it-IT')} alle ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</span>
+    <span>minipad — ${tr('Documento formattato')}</span>
+    <span>${tr('Generato il')} ${new Date().toLocaleDateString(uiLocale())}${getStr('status_at')}${new Date().toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' })}</span>
   </div>
 ` : ''}
 <script>
@@ -1063,7 +1063,7 @@ ${opts.footerDate ? `
       html += `
         <div class="mp-print-sheet-header">
           <strong>${escapeHtml(title)}</strong>
-          <span>${new Date().toLocaleDateString('it-IT')}</span>
+          <span>${new Date().toLocaleDateString(uiLocale())}</span>
         </div>
       `;
     }
@@ -1073,8 +1073,8 @@ ${opts.footerDate ? `
     if (footerDate) {
       html += `
         <div class="mp-print-sheet-footer">
-          <span>minipad — Anteprima di Stampa</span>
-          <span>${new Date().toLocaleDateString('it-IT')} ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</span>
+          <span>minipad — ${tr('Anteprima di stampa')}</span>
+          <span>${new Date().toLocaleDateString(uiLocale())} ${new Date().toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' })}</span>
         </div>
       `;
     }
@@ -1083,7 +1083,7 @@ ${opts.footerDate ? `
 
     const badge = document.getElementById('print-preview-badge');
     if (badge) {
-      const orientLabel = orientation === 'landscape' ? 'A4 Orizzontale' : 'A4 Verticale';
+      const orientLabel = orientation === 'landscape' ? tr('A4 orizzontale') : tr('A4 verticale');
       const marginLabel = margins === 'compact' ? '10 mm' : (margins === 'wide' ? '25 mm' : (margins === 'zero' ? '6 mm' : '15 mm'));
       badge.textContent = `${orientLabel}, ${marginLabel}`;
     }
@@ -1122,8 +1122,8 @@ ${opts.footerDate ? `
 
     if (titleEl) {
       titleEl.textContent = _currentPrintMode === 'pdf'
-        ? 'Esporta PDF'
-        : 'Stampa';
+        ? tr('Esporta PDF')
+        : tr('Stampa');
     }
 
     if (btnDirectPdf && btnPrintConfirm) {
@@ -1137,9 +1137,9 @@ ${opts.footerDate ? `
     }
 
     if (tipEl) {
-      tipEl.innerHTML = _currentPrintMode === 'pdf'
-        ? 'L\'anteprima a sinistra mostra il layout A4 del PDF. Clicca su <strong>"Scarica PDF Diretto"</strong> per scaricare il file PDF con lo stile scelto.'
-        : 'L\'anteprima a sinistra mostra il rendering fedele in scala A4. Per il miglior risultato vettoriale premi <strong>"Stampa / Salva PDF"</strong>.';
+      tipEl.textContent = _currentPrintMode === 'pdf'
+        ? tr('A sinistra vedi il PDF in formato A4. Premi "Scarica PDF" per salvarlo con lo stile scelto.')
+        : tr('A sinistra vedi il foglio A4. Per la qualità migliore premi "Stampa / Salva PDF".');
     }
   }
 

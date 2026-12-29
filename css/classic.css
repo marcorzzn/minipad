@@ -606,7 +606,7 @@ body.dark-mode[data-theme="sepia"] { --mp-accent-text: #000000; --mp-accent: var
   position: relative;
 }
 .mp-print-sheet-content.h1-break-active h1:not(:first-of-type)::before {
-  content: 'Inizio Nuova Pagina (H1)';
+  content: 'Nuova pagina (H1)';
   position: absolute;
   top: -10px;
   right: 0;
@@ -767,7 +767,7 @@ body.dark-mode[data-theme="sepia"] { --mp-accent-text: #000000; --mp-accent: var
 }
 
 #preview-content .page-break::before {
-  content: 'Salto Pagina (A4)';
+  content: 'Salto pagina';
   position: absolute;
   top: -11px;
   right: 16px;
@@ -914,3 +914,7 @@ body.dark-mode[data-theme="sepia"] { --mp-accent-text: #000000; --mp-accent: var
 }
 
 .mp-help-body h3 { margin: 16px 0 6px; font-size: 14px; }
+
+html[lang="en"] #preview-content .page-break::before { content: 'Page break'; }
+html[lang="en"] .mp-print-sheet-content.h1-break-active h1:not(:first-of-type)::before { content: 'New page (H1)'; }
+html[lang="en"] .page-break::after { content: 'Page break (print)'; }

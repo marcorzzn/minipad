@@ -424,7 +424,7 @@ function setupPasteHandler() {
 function createGroup(name) {
     const newGroup = {
         id: 'group-' + Date.now(),
-        name: name.trim() || 'Nuovo Gruppo',
+        name: name.trim() || tr('Nuovo Gruppo'),
         collapsed: false,
         createdAt: Date.now()
     };
@@ -746,8 +746,8 @@ function renderSidebar() {
                 <span class="group-name">${escapeHtml(group.name)}</span>
                 ${!isUncategorized ? `
                     <span class="group-actions">
-                        <button class="group-btn" title="Rinomina">${icon('i-rename')}</button>
-                        <button class="group-btn" title="Elimina">${icon('i-trash')}</button>
+                        <button class="group-btn" title="${tr('Rinomina')}">${icon('i-rename')}</button>
+                        <button class="group-btn" title="${tr('Elimina')}">${icon('i-trash')}</button>
                     </span>
                 ` : ''}
             </div>
@@ -856,7 +856,7 @@ function createTabElement(tab) {
     nameSpan.style.whiteSpace = 'nowrap';
     nameSpan.style.overflow = 'hidden';
     nameSpan.style.textOverflow = 'ellipsis';
-    nameSpan.title = 'Doppio click per rinominare';
+    nameSpan.title = tr('Doppio clic per rinominare');
     nameSpan.style.pointerEvents = 'auto';
     nameSpan.ondblclick = (e) => {
         e.stopPropagation();
@@ -869,7 +869,7 @@ function createTabElement(tab) {
 
     const dateSpan = document.createElement('span');
     dateSpan.className = 'sidebar-item-date';
-    dateSpan.textContent = tab.updatedAt || 'Ora';
+    dateSpan.textContent = localDate(tab.updatedAt) || tr('Ora');
 
     leftDiv.appendChild(nameSpan);
     leftDiv.appendChild(dateSpan);
@@ -937,15 +937,15 @@ function showTabContextMenu(e, tabId, tabName) {
     const groupOptions = groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
     
     contextMenuEl.innerHTML = `
-        <div class="dropdown-item" id="ctx-rename">Rinomina</div>
+        <div class="dropdown-item" id="ctx-rename">${tr('Rinomina')}</div>
         <div class="dropdown-row" onclick="event.stopPropagation()">
-            <label for="ctx-group-select">Sposta in:</label>
+            <label for="ctx-group-select">${tr('Sposta in:')}</label>
             <select id="ctx-group-select" class="mp-field">
-                <option value="">(Senza Gruppo)</option>
+                <option value="">${tr('(Senza Gruppo)')}</option>
                 ${groupOptions}
             </select>
         </div>
-        <div class="dropdown-item" id="ctx-delete">Elimina</div>
+        <div class="dropdown-item" id="ctx-delete">${tr('Elimina')}</div>
     `;
     
     contextMenuEl.style.left = `${e.pageX}px`;
@@ -1454,18 +1454,18 @@ async function loadFromStorage() {
 
 // ===== Save Status =====
 let _saveState = 'ready';
-let _saveTime = '';
+let _saveTime = null;
 
 function renderSaveStatus(state) {
     if (state) _saveState = state;
     if (state === 'saved' && _savedAt) {
-        _saveTime = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+        _saveTime = new Date();
     }
     const el = document.getElementById('status-right');
     if (!el || _saveState === 'ready') return;
     let text = getStr('status_' + _saveState);
     if (_saveState === 'saved') {
-        if (_saveTime) text += getStr('status_at') + _saveTime;
+        if (_saveTime) text += getStr('status_at') + _saveTime.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
         if (navigator.onLine === false) text = 'Offline | ' + text;
     }
     el.textContent = text;
@@ -1516,7 +1516,7 @@ function toggleDarkMode() {
     try { 
         localStorage.setItem('minipad_dark_mode', isDark); 
     } catch (e) { }
-    showToast(`Modalità: ${isDark ? 'Scura' : 'Chiara'}`);
+    showToast(isDark ? tr('Modalità: Scura') : tr('Modalità: Chiara'));
     
     // Update EasyMDE theme
     if (easyMDE) {
@@ -1535,19 +1535,17 @@ function cycleTheme() {
     try { 
         localStorage.setItem('minipad_theme', nextTheme); 
     } catch (e) { }
-    showToast(`Tema: ${nextTheme === '' ? 'Default' : nextTheme.charAt(0).toUpperCase() + nextTheme.slice(1)}`);
+    showToast([tr('Tema: Predefinito'), tr('Tema: Seppia'), tr('Tema: Hacker')][nextIndex]);
 }
 
 function showToast(msg) {
     const el = document.getElementById('save-indicator');
-    const original = el.getAttribute('data-original') || 'Salvato';
-    if (!el.hasAttribute('data-original')) el.setAttribute('data-original', original);
     el.textContent = msg;
     el.style.opacity = '1';
     clearTimeout(window.toastTimeout);
     window.toastTimeout = setTimeout(() => {
         el.style.opacity = '0';
-        setTimeout(() => el.textContent = original, 300);
+        setTimeout(() => el.textContent = getStr('saved_indicator'), 300);
     }, 1500);
 }
 
@@ -1555,8 +1553,8 @@ function showToast(msg) {
 function insertLink() {
     if (!easyMDE) return;
     const selected = easyMDE.codemirror.getSelection();
-    const linkText = selected || 'Testo del link';
-    const url = prompt('URL del link:', 'https://');
+    const linkText = selected || tr('Testo del link');
+    const url = prompt(tr('URL del link:'), 'https://');
     if (!url) return;
     
     const md = `[${linkText}](${url})`;
@@ -1669,12 +1667,12 @@ function clearEditor() {
 // ===== Import/Export Functions =====
 function getCurrentTabName() {
     const t = tabs.find(x => x.id === activeTabId);
-    return (t && t.name) ? t.name : 'documento';
+    return (t && t.name) ? t.name : tr('documento');
 }
 
 function promptExportName() {
     const defaultName = getCurrentTabName();
-    const name = prompt("Inserisci il nome del file:", defaultName);
+    const name = prompt(tr('Inserisci il nome del file:'), defaultName);
     return name ? name.trim() : null;
 }
 
@@ -1811,14 +1809,14 @@ async function importBackup(e) {
         const importedGroups = ((data && data.groups) || [])
             .filter(g => g && /^group-[\w-]+$/.test(g.id) && typeof g.name === 'string');
         if (importedTabs.length > 0) {
-            if (confirm("Questo unirà le note salvate in questo browser con quelle del backup. Continuare?")) {
+            if (confirm(tr('Questo unirà le note salvate in questo browser con quelle del backup. Continuare?'))) {
                 importedTabs.forEach(t => {
                     const existing = tabs.find(localTab => localTab.id === t.id);
                     if (existing) {
                         if (existing.content !== t.content) {
                             const timestamp = Date.now();
                             t.id = t.id + "_imported_" + timestamp;
-                            t.name = t.name + " (Backup " + new Date().toLocaleDateString() + ")";
+                            t.name = t.name + " (Backup " + new Date().toLocaleDateString(uiLocale()) + ")";
                             tabs.push(t);
                         }
                     } else {
@@ -1838,13 +1836,13 @@ async function importBackup(e) {
                 releaseOrphanTabs();
                 const saved = await saveToStorage();
                 renderSidebar();
-                alert(saved ? "Backup importato con successo!" : getStr('status_error'));
+                alert(saved ? tr('Backup importato con successo!') : getStr('status_error'));
             }
         } else {
-            alert("File di backup non valido o vuoto.");
+            alert(tr('File di backup non valido o vuoto.'));
         }
     } catch (err) {
-        alert("Errore nella lettura del file JSON di backup.");
+        alert(tr('Errore nella lettura del file JSON di backup.'));
     }
     e.target.value = '';
     closeAllMenus();
@@ -1878,10 +1876,10 @@ function insertColor(prop, color) {
     if (!easyMDE) return;
     const selection = easyMDE.codemirror.getSelection();
     if (selection && selection.includes('\n')) {
-        alert("Impossibile applicare colore a selezioni multi-riga (romperebbe la formattazione). Seleziona una singola riga o parola.");
+        alert(tr('Non posso colorare più righe insieme: si romperebbe la formattazione. Seleziona una sola riga o parola.'));
         return;
     }
-    const textToWrap = selection || "Testo";
+    const textToWrap = selection || tr('Testo');
     const insertText = `<span style="${prop}:${color}">` + textToWrap + `</span>`;
     easyMDE.codemirror.replaceSelection(insertText);
     easyMDE.codemirror.focus();
@@ -1891,7 +1889,7 @@ function applyStyle(styleStart, styleEnd) {
     if (!easyMDE) return;
     const selection = easyMDE.codemirror.getSelection();
     if (selection && selection.includes('\n')) {
-        alert("Impossibile applicare stile inline a più righe.");
+        alert(tr('Non posso applicare questo stile a più righe insieme.'));
         return;
     }
     insertMarkdown(styleStart, styleEnd);
@@ -2039,7 +2037,7 @@ function updateStats() {
         if (currentLang === 'it') {
             sLeft.textContent = `Caratteri: ${chars.toLocaleString(loc)} | Parole: ${words.toLocaleString(loc)} | Righe: ${lines} | ~${pages} pag.`;
         } else {
-            sLeft.textContent = `Characters: ${chars.toLocaleString(loc)} | Words: ${words.toLocaleString(loc)} | Lines: ${lines} | ~${pages} pages`;
+            sLeft.textContent = `Characters: ${chars.toLocaleString(loc)} | Words: ${words.toLocaleString(loc)} | Lines: ${lines} | ~${pages} ${pages === 1 ? 'page' : 'pages'}`;
         }
     }
 }

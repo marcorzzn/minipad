@@ -28,33 +28,34 @@ window.MiniPadChatIndexer = (function () {
   const STR = {
     it: {
       turn: 'Turno', user: 'Utente', assistant: 'Assistente', start: 'Inizio conversazione',
-      toc: 'Indice della Conversazione', empty: 'Nessun elemento indicizzato. Incolla una chat o usa "Indicizza Chat".',
-      noMatch: 'Nessun turno contiene', turns: 'turni', sections: 'sezioni', of: 'su',
+      toc: 'Indice della Conversazione', empty: 'Nessun elemento indicizzato. Incolla una chat o usa "Indicizza conversazione AI".',
+      noMatch: 'Nessun turno contiene', turns1: 'turno', turns: 'turni', sections1: 'sezione', sections: 'sezioni', of: 'su',
       detected: 'Conversazione rilevata', detectNone: 'Nessun turno riconosciuto: verranno indicizzati i titoli del testo.',
       detectHint: 'Suggerimento: copia direttamente dalla pagina della chat (Ctrl+A, Ctrl+C) per riconoscere i ruoli automaticamente.',
       index: 'Indicizza', openIndex: 'Apri indice', pasteFirst: 'Incolla prima il testo della conversazione da indicizzare.',
       copied: 'Indice Markdown copiato negli appunti!', noIndex: 'Nessun indice disponibile da copiare.',
       formatNote: 'Formattare questa nota come conversazione indicizzata (titoli per ogni turno)? L\'operazione si può annullare con Ctrl+Z.',
       noTurnsInNote: 'Nella nota corrente non sono stati riconosciuti turni di conversazione.',
-      untitled: 'Messaggio senza testo'
+      untitled: 'Messaggio senza testo', conversation: 'Conversazione', close: 'Chiudi', copyManually: 'Copia a mano l\'indice in Markdown:'
     },
     en: {
       turn: 'Turn', user: 'User', assistant: 'Assistant', start: 'Conversation start',
-      toc: 'Conversation Index', empty: 'Nothing indexed yet. Paste a chat or use "Index Chat".',
-      noMatch: 'No turn contains', turns: 'turns', sections: 'sections', of: 'of',
+      toc: 'Conversation Index', empty: 'Nothing indexed yet. Paste a chat or use "Index AI conversation".',
+      noMatch: 'No turn contains', turns1: 'turn', turns: 'turns', sections1: 'section', sections: 'sections', of: 'of',
       detected: 'Conversation detected', detectNone: 'No turns recognised: the text headings will be indexed.',
       detectHint: 'Tip: copy straight from the chat page (Ctrl+A, Ctrl+C) so roles are detected automatically.',
       index: 'Index', openIndex: 'Open index', pasteFirst: 'Paste the conversation text first.',
       copied: 'Markdown index copied to clipboard!', noIndex: 'No index to copy.',
       formatNote: 'Format this note as an indexed conversation (one heading per turn)? You can undo with Ctrl+Z.',
       noTurnsInNote: 'No conversation turns were recognised in the current note.',
-      untitled: 'Empty message'
+      untitled: 'Empty message', conversation: 'Conversation', close: 'Close', copyManually: 'Copy the Markdown index manually:'
     }
   };
   function lang() {
     try { return (typeof currentLang !== 'undefined' && STR[currentLang]) ? currentLang : 'it'; } catch (e) { return 'it'; }
   }
   const t = (k) => STR[lang()][k] || STR.it[k] || k;
+  const count = (n, k) => `${n} ${t(n === 1 ? k + '1' : k)}`;
 
   /* =====================================================================
      UTILITÀ
@@ -701,7 +702,7 @@ window.MiniPadChatIndexer = (function () {
     if (turns.length) {
       const src = _lastPasteSource ? ` | ${_lastPasteSource}` : '';
       el.className = 'mp-chat-detect is-ok';
-      el.textContent = `${t('detected')}: ${turns.length} ${t('turns')}${src}`;
+      el.textContent = `${t('detected')}: ${count(turns.length, 'turns')}${src}`;
     } else {
       el.className = 'mp-chat-detect is-warn';
       el.textContent = t('detectNone') + ' ' + t('detectHint');
@@ -735,7 +736,7 @@ window.MiniPadChatIndexer = (function () {
       output = tocMarkdown(buildIndex(output)) + '\n---\n\n' + output;
     }
 
-    const title = (turns.length && turnTitleFrom(turns[0].user)) || plainTitle(raw.split('\n')[0], 50) || 'Conversazione';
+    const title = (turns.length && turnTitleFrom(turns[0].user)) || plainTitle(raw.split('\n')[0], 50) || t('conversation');
     closeModal();
     applyTextToEditor(output, targetMode, title).then(() => {
       if (tocMode === 'panel' || tocMode === 'both') togglePanel(true);
@@ -771,7 +772,7 @@ window.MiniPadChatIndexer = (function () {
     }
     el.innerHTML = '';
     const msg = document.createElement('span');
-    msg.textContent = `${t('detected')} (${chat.source}): ${chat.turns.length} ${t('turns')}`;
+    msg.textContent = `${t('detected')} (${chat.source}): ${count(chat.turns.length, 'turns')}`;
     const bIndex = document.createElement('button');
     bIndex.className = 'mp-modal-btn is-primary';
     bIndex.textContent = t('index');
@@ -793,7 +794,7 @@ window.MiniPadChatIndexer = (function () {
     bOpen.onclick = () => { hideToast(); togglePanel(true); };
     const bClose = document.createElement('button');
     bClose.className = 'mp-modal-close';
-    bClose.setAttribute('aria-label', 'Chiudi');
+    bClose.setAttribute('aria-label', t('close'));
     bClose.innerHTML = '<svg class="mp-i"><use href="#i-close"/></svg>';
     bClose.onclick = () => { if (mark) mark.clear(); hideToast(); };
     el.append(msg, bIndex, bOpen, bClose);
@@ -969,7 +970,7 @@ window.MiniPadChatIndexer = (function () {
               <span class="mp-tree-turn-text">${highlightTerms(item.title)}</span>
               ${item.subtitle ? `<span class="mp-tree-turn-sub">${highlightTerms(item.subtitle)}</span>` : ''}
             </span>
-            ${kids.length ? `<span class="mp-tree-caret" data-toggle="1" title="${kids.length} ${escapeHtml(t('sections'))}">${kids.length}</span>` : ''}
+            ${kids.length ? `<span class="mp-tree-caret" data-toggle="1" title="${escapeHtml(count(kids.length, 'sections'))}">${kids.length}</span>` : ''}
           </div>`;
         if (kids.length) {
           html += '<ul class="mp-tree-sublist">';
@@ -991,8 +992,8 @@ window.MiniPadChatIndexer = (function () {
 
     if (statsEl) {
       const left = turns.length
-        ? (_query ? `${visible.length} ${t('of')} ${turns.length} ${t('turns')}` : `${turns.length} ${t('turns')} | ${sections} ${t('sections')}`)
-        : `${items.length} ${t('sections')}`;
+        ? (_query ? `${visible.length} ${t('of')} ${turns.length} ${t('turns')}` : `${count(turns.length, 'turns')} | ${count(sections, 'sections')}`)
+        : count(items.length, 'sections');
       statsEl.innerHTML = `<span>${escapeHtml(left)}</span><span class="mp-chat-index-keys" title="Alt+↑ / Alt+↓">Alt ↑↓</span>`;
     }
     _activeKey = null;
@@ -1097,7 +1098,7 @@ window.MiniPadChatIndexer = (function () {
     navigator.clipboard.writeText(toc).then(() => {
       if (typeof showToast === 'function') showToast(t('copied')); else alert(t('copied'));
     }).catch(() => {
-      prompt('Copia manualmente l\'indice Markdown:', toc);
+      prompt(t('copyManually'), toc);
     });
   }
 

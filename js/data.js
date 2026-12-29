@@ -74,7 +74,7 @@ const i18n = {
         'tab_btn': 'Scheda',
         'open_tabs': 'Schede aperte',
         'btn_find': 'Cerca (Ctrl+F)',
-        'btn_toc': 'Genera Indice (TOC)',
+        'btn_toc': 'Genera indice',
         'sidebar_search': 'Cerca nelle note...',
         'install_pwa': 'Installa minipad',
         'delete_tab_confirm': 'Spostare questa nota nel cestino?',
@@ -115,7 +115,7 @@ const i18n = {
         'export_txt': 'Export .txt',
         'save_title': 'Save (Ctrl+S)',
         'clear_editor': 'Clear Editor',
-        'backup_json': 'Backup JSON',
+        'backup_json': 'JSON Backup',
         'restore_backup': 'Restore Backup',
         'backup_now': 'Download a backup',
         'backup_now_hint': 'Your notes are only in this browser. A backup keeps a copy in a file.',
@@ -144,8 +144,8 @@ const i18n = {
         'tab_rename_prompt': 'Rename tab:',
         'tab_untitled': 'Untitled',
         'tab_close_confirm': "Close the last tab?",
-        'btn_guida': 'About / Help',
-        'help_title': 'minipad Full Guide',
+        'btn_guida': 'About / Guide',
+        'help_title': 'minipad Guide',
         'insert_pagebreak': 'Insert Page Break',
         'index_chat': 'Index AI Conversation…',
         'chat_panel': 'Conversation Index (Panel)',
@@ -153,7 +153,7 @@ const i18n = {
         'tab_btn': 'Tab',
         'open_tabs': 'Open tabs',
         'btn_find': 'Find (Ctrl+F)',
-        'btn_toc': 'Generate TOC',
+        'btn_toc': 'Generate table of contents',
         'sidebar_search': 'Search notes...',
         'install_pwa': 'Install minipad',
         'delete_tab_confirm': 'Move this note to the trash?',
@@ -182,6 +182,288 @@ const i18n = {
         'clear_editor_confirm': 'Are you sure you want to clear the editor?\nThe text will stay in File > Previous versions.'
     }
 };
+
+/** Testi in inglese dell'interfaccia, partendo dalla frase italiana scritta in pagina o nel codice. */
+const EN_TEXT = {
+    // Barra
+    'Formattazione': 'Formatting',
+    'Menu File': 'File menu',
+    'Schede e Gruppi di note': 'Note tabs and groups',
+    'Corsivo (Ctrl+I)': 'Italic (Ctrl+I)',
+    'Sottolineato (Ctrl+U)': 'Underline (Ctrl+U)',
+    'Dimensione': 'Size',
+    'Apice': 'Superscript',
+    'Pedice': 'Subscript',
+    'Colore del testo': 'Text color',
+    'Evidenziatore': 'Highlighter',
+    'Allinea a sinistra': 'Align left',
+    'Centra': 'Center',
+    'Allinea a destra': 'Align right',
+    'Giustifica': 'Justify',
+    'Titolo': 'Heading',
+    'Elenco': 'List',
+    'Codice nella riga': 'Inline code',
+    'Simboli matematici (π)': 'Math symbols (π)',
+    'Tabella': 'Table',
+    'Citazione': 'Quote',
+    'Riga orizzontale': 'Horizontal rule',
+    'HTML nella riga': 'Inline HTML',
+    'Salto pagina (stampa)': 'Page break (print)',
+    'Diagrammi Mermaid': 'Mermaid diagrams',
+    'Indicizza conversazione AI': 'Index AI conversation',
+    'Vista divisa': 'Split view',
+    'Solo editor': 'Editor only',
+    'Solo anteprima': 'Preview only',
+    'Cambia colori (tema)': 'Change colors (theme)',
+    'Modalità scura': 'Dark mode',
+    'Schermo intero (Zen)': 'Full screen (Zen)',
+    'Esci dallo schermo intero': 'Exit full screen',
+    // Menù
+    'Titolo H1': 'Heading H1',
+    'Titolo H2': 'Heading H2',
+    'Titolo H3': 'Heading H3',
+    'Titolo H4': 'Heading H4',
+    'Titolo H5': 'Heading H5',
+    'Titolo H6': 'Heading H6',
+    'Paragrafo normale': 'Normal paragraph',
+    'Elenco puntato': 'Bulleted list',
+    'Elenco con asterisco': 'Asterisk list',
+    'Elenco con più': 'Plus list',
+    'Elenco numerato': 'Numbered list',
+    'Casella vuota': 'Empty checkbox',
+    'Casella spuntata': 'Checked checkbox',
+    'Tabella 2×2': '2×2 table',
+    'Tabella 3×3': '3×3 table',
+    'Tabella 4×4': '4×4 table',
+    'Tabella 3×5': '3×5 table',
+    'Righe': 'Rows',
+    'Colonne': 'Columns',
+    'Inserisci': 'Insert',
+    'Rinomina': 'Rename',
+    'Sposta in:': 'Move to:',
+    '(Senza Gruppo)': '(Uncategorized)',
+    'Nuovo Gruppo': 'New Group',
+    'Doppio clic per rinominare': 'Double-click to rename',
+    'Ora': 'Now',
+    // Formule
+    'Funzioni e formule matematiche': 'Math functions and formulas',
+    'Categoria:': 'Category:',
+    'Cerca simbolo (es. alpha, int, sum)...': 'Search symbol (e.g. alpha, int, sum)...',
+    'Cancella ricerca': 'Clear search',
+    'Nessun simbolo trovato. Prova con "alpha", "int", "sum", "geq", "to"...': 'No symbols found. Try "alpha", "int", "sum", "geq", "to"...',
+    'simboli': 'symbols',
+    'Alfabeto Greco': 'Greek Alphabet',
+    'Analisi & Calcolo': 'Calculus & Analysis',
+    'Algebra & Geometria': 'Algebra & Geometry',
+    'Fisica & Scienze': 'Physics & Science',
+    'Logica & Insiemi': 'Logic & Sets',
+    'Simboli & Notazione': 'Symbols & Notation',
+    'Greco min.': 'Greek lower',
+    'Greco mai.': 'Greek upper',
+    'Greco var.': 'Greek var.',
+    'Integrali': 'Integrals',
+    'Derivate': 'Derivatives',
+    'Limiti': 'Limits',
+    'Serie': 'Series',
+    'Trigon.': 'Trig.',
+    'Funz. Spec.': 'Special Func.',
+    'Probabilità': 'Probability',
+    'Fisica': 'Physics',
+    'Quantistica': 'Quantum',
+    'Eq. Diff.': 'Diff. Eq.',
+    'Algebra Lin.': 'Linear Algebra',
+    'Analisi Compl.': 'Complex Analysis',
+    'Strutture': 'Structures',
+    'Combinatoria': 'Combinatorics',
+    'Logica': 'Logic',
+    'Relazioni': 'Relations',
+    'Frecce': 'Arrows',
+    'Operatori': 'Operators',
+    'Parentesi': 'Brackets',
+    'Insiemi Num.': 'Number Sets',
+    'Font': 'Font',
+    'Decoratori': 'Accents',
+    'Spaziatura': 'Spacing',
+    // Cerca e sostituisci, indice
+    'risultato': 'result',
+    'risultati': 'results',
+    'risultati per': 'results for',
+    'Nessun risultato': 'No results',
+    'Nessuna occorrenza trovata.': 'No matches found.',
+    'sostituzione effettuata': 'replacement made',
+    'sostituzioni effettuate': 'replacements made',
+    'Nessun titolo trovato nel documento.': 'No headings found in the document.',
+    'Indice': 'Table of Contents',
+    // Testo inserito nella nota
+    'Intestazione': 'Header',
+    'Testo del link': 'Link text',
+    'URL del link:': 'Link URL:',
+    'Testo': 'Text',
+    // Avvisi
+    'Modalità: Scura': 'Mode: Dark',
+    'Modalità: Chiara': 'Mode: Light',
+    'Tema: Predefinito': 'Theme: Default',
+    'Tema: Seppia': 'Theme: Sepia',
+    'Tema: Hacker': 'Theme: Hacker',
+    'documento': 'document',
+    'Inserisci il nome del file:': 'Enter the file name:',
+    'Questo unirà le note salvate in questo browser con quelle del backup. Continuare?': 'This will merge the notes saved in this browser with those in the backup. Continue?',
+    'Backup importato con successo!': 'Backup imported successfully!',
+    'File di backup non valido o vuoto.': 'The backup file is invalid or empty.',
+    'Errore nella lettura del file JSON di backup.': 'The JSON backup file could not be read.',
+    'Non posso colorare più righe insieme: si romperebbe la formattazione. Seleziona una sola riga o parola.': 'Multiple lines cannot be colored at once: it would break the formatting. Select a single line or word.',
+    'Non posso applicare questo stile a più righe insieme.': 'This style cannot be applied to multiple lines at once.',
+    // Stampa ed esportazione
+    'Stampa': 'Print',
+    'Anteprima foglio A4': 'A4 sheet preview',
+    'A4 verticale': 'A4 portrait',
+    'A4 orizzontale': 'A4 landscape',
+    'A4 verticale, 15 mm': 'A4 portrait, 15 mm',
+    'Margini:': 'Margins:',
+    'Stretti (10 mm)': 'Narrow (10 mm)',
+    'Normali (15 mm)': 'Normal (15 mm)',
+    'Ampi (25 mm)': 'Wide (25 mm)',
+    'Minimi (6 mm)': 'Minimum (6 mm)',
+    'Orientamento:': 'Orientation:',
+    'Verticale': 'Portrait',
+    'Orizzontale': 'Landscape',
+    'Carattere:': 'Font:',
+    'Moderno (senza grazie)': 'Modern (sans-serif)',
+    'Classico (con grazie)': 'Classic (serif)',
+    'Monospazio': 'Monospace',
+    'Dimensione del testo:': 'Text size:',
+    'Compatto (10.5 pt)': 'Compact (10.5 pt)',
+    'Normale (12 pt)': 'Normal (12 pt)',
+    'Grande (13.5 pt)': 'Large (13.5 pt)',
+    'Interlinea:': 'Line spacing:',
+    'Compatta (1.4)': 'Compact (1.4)',
+    'Normale (1.6)': 'Normal (1.6)',
+    'Ampia (1.85)': 'Wide (1.85)',
+    'Stile:': 'Style:',
+    'Pulito con accenti di colore': 'Clean with color accents',
+    'Accademico in bianco e nero': 'Academic black and white',
+    'Editoriale formale': 'Formal editorial',
+    'Non spezzare formule, diagrammi, tabelle e liste': 'Do not split formulas, diagrams, tables and lists',
+    'Mostra il titolo del documento in alto': 'Show the document title at the top',
+    'Mostra data e ora in fondo': 'Show date and time at the bottom',
+    'Inizia ogni capitolo (titolo H1) su una nuova pagina': 'Start each chapter (H1 heading) on a new page',
+    'A sinistra vedi il PDF in formato A4. Premi "Scarica PDF" per salvarlo con lo stile scelto.': 'The A4 PDF is shown on the left. Press "Download PDF" to save it with the chosen style.',
+    'A sinistra vedi il foglio A4. Per la qualità migliore premi "Stampa / Salva PDF".': 'The A4 sheet is shown on the left. For the best quality press "Print / Save PDF".',
+    'Inserisci un salto pagina nella nota': 'Insert a page break in the note',
+    'Annulla': 'Cancel',
+    'Scarica PDF': 'Download PDF',
+    'Scarica direttamente il file PDF': 'Download the PDF file directly',
+    'Stampa / Salva PDF': 'Print / Save PDF',
+    'Apri la finestra di stampa del browser, da cui puoi anche salvare in PDF': 'Open the browser print window, where you can also save as PDF',
+    'Documento': 'Document',
+    'Documento esportato': 'Exported document',
+    'Documento formattato': 'Formatted document',
+    'Anteprima di stampa': 'Print preview',
+    'Generato il': 'Generated on',
+    'PDF non disponibile: un componente non è stato caricato. Puoi usare "Stampa / Salva PDF".': 'PDF not available: a component was not loaded. You can use "Print / Save PDF".',
+    "Errore durante l'esportazione PDF:": 'PDF export error:',
+    'Il browser ha bloccato la finestra: consenti i popup per stampare o salvare in PDF.': 'The browser blocked the window: allow popups to print or save as PDF.',
+    // Conversazioni AI
+    'Incolla qui la chat (Ctrl+V)…': 'Paste the chat here (Ctrl+V)…',
+    "Dove mostrare l'indice:": 'Where to show the index:',
+    'Pannello laterale (consigliato)': 'Side panel (recommended)',
+    "Nel testo, all'inizio": 'In the text, at the beginning',
+    'Entrambi': 'Both',
+    'Dove mettere la conversazione:': 'Where to put the conversation:',
+    'Al posto della nota corrente': 'Replace the current note',
+    'In fondo alla nota corrente': 'At the end of the current note',
+    'In una nuova nota': 'In a new note',
+    'Dividi il testo in turni Utente / Assistente': 'Split the text into User / Assistant turns',
+    'Analizza e indicizza': 'Analyze and index',
+    'Indice della conversazione': 'Conversation index',
+    'Indice chat': 'Chat index',
+    'Turno precedente (Alt+↑)': 'Previous turn (Alt+↑)',
+    'Turno precedente': 'Previous turn',
+    'Turno successivo (Alt+↓)': 'Next turn (Alt+↓)',
+    'Turno successivo': 'Next turn',
+    'Formatta la nota come conversazione (un titolo per turno)': 'Format the note as a conversation (one heading per turn)',
+    "Aggiorna l'indice": 'Refresh the index',
+    "Copia l'indice in Markdown": 'Copy the index as Markdown',
+    'Cerca nella conversazione…': 'Search the conversation…',
+    'Cerca nella conversazione': 'Search the conversation',
+    // Diagrammi
+    'Modelli': 'Templates',
+    'Codice Mermaid': 'Mermaid code',
+    'Anteprima': 'Preview',
+    "Inserisci nell'editor": 'Insert into editor',
+    "L'anteprima apparirà qui": 'The preview will appear here',
+    'Mermaid non è caricato.': 'Mermaid is not loaded.',
+    'Mermaid non ha restituito un diagramma': 'Mermaid did not return a diagram',
+    'Errore di sintassi Mermaid': 'Mermaid syntax error',
+    'Impossibile inserire: nessun editor attivo trovato.': 'Cannot insert: no active editor found.',
+    'Flusso': 'Flowchart',
+    'Sequenza': 'Sequence',
+    'Classi': 'Class',
+    'Stati': 'State',
+    'Torta': 'Pie',
+    'Mappa mentale': 'Mindmap',
+    'Dall\'alto in basso': 'Top to bottom',
+    'Da sinistra a destra': 'Left to right',
+    'Con sottoprocessi': 'With subprocesses',
+    'Base': 'Basic',
+    'Con attivazione': 'With activation',
+    'Errori': 'Errors',
+    'Interfacce': 'Interfaces',
+    'Con scelte': 'With choices',
+    'Con percentuali': 'With percentages',
+    'Progetto': 'Project',
+    'Ramo di sviluppo': 'Feature branch'
+};
+// Le frasi che hanno già una chiave non vanno tradotte due volte
+Object.keys(i18n.it).forEach(k => { if (!(i18n.it[k] in EN_TEXT)) EN_TEXT[i18n.it[k]] = i18n.en[k]; });
+
+/** Testo nella lingua scelta; quello italiano fa da originale. */
+function tr(text) {
+    return currentLang === 'en' && Object.hasOwn(EN_TEXT, text) ? EN_TEXT[text] : text;
+}
+
+function uiLocale() {
+    return currentLang === 'it' ? 'it-IT' : 'en-US';
+}
+
+const _pageTexts = [];
+
+/** Raccoglie i testi fissi di una parte di pagina, prima che vi compaiano le note. */
+function trackTexts(root) {
+    const add = (text, set) => {
+        const it = text.trim().replace(/\s+/g, ' ');
+        if (it in EN_TEXT) _pageTexts.push(() => set(tr(it)));
+    };
+    const walker = document.createTreeWalker(root, 4); // 4 = solo testo
+    while (walker.nextNode()) {
+        const node = walker.currentNode;
+        add(node.data, v => { node.data = v; });
+    }
+    ['title', 'placeholder', 'aria-label'].forEach(name => {
+        root.querySelectorAll(`[${name}]`).forEach(el => add(el.getAttribute(name), v => el.setAttribute(name, v)));
+    });
+}
+
+function translatePage() {
+    document.documentElement.lang = currentLang;
+    _pageTexts.forEach(update => update());
+}
+
+const MONTHS = {
+    it: ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'],
+    en: ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+};
+
+/** Le note conservano la data già scritta ("29 dic, 14:33" o "Dec 29, 02:33 PM"): la mostra nella lingua scelta. */
+function localDate(text) {
+    const m = /^(?:(\d{1,2}) ([a-z]{3})|([a-z]{3}) (\d{1,2})),? (\d{1,2}):(\d{2})(?:\s*([ap])m)?$/i.exec(text || '');
+    if (!m) return text;
+    const month = MONTHS[m[2] ? 'it' : 'en'].indexOf((m[2] || m[3]).toLowerCase());
+    if (month < 0) return text;
+    const hour = m[7] ? (m[5] % 12) + (m[7].toLowerCase() === 'p' ? 12 : 0) : Number(m[5]);
+    return new Date(2024, month, m[1] || m[4], hour, m[6])
+        .toLocaleString(uiLocale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
 const mathCategories = {
             // ── GREEK ──
             "Greco min.": [
