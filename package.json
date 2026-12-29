@@ -1,6 +1,6 @@
 {
   "name": "minipad",
-  "version": "1.6.1.1",
+  "version": "1.6.1.2",
   "private": true,
   "description": "MiniPad — editor Markdown/LaTeX/Mermaid 100% client-side. package.json usato solo per i test (nessun build step).",
   "scripts": {

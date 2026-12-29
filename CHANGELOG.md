@@ -2,6 +2,18 @@
 
 Tutte le modifiche significative a questo progetto sono documentate in questo file.
 
+## [v1.6.1.2] - 2026-12-29
+
+### Editor, indice e titoli
+
+- **Corretti**:
+  - `Ctrl+U` non sottolineava.
+  - "Sostituisci tutto" cambiava `$$` in `$` e poteva rovinare i dati delle foto incorporate.
+  - I link creati da "Genera indice" non portavano ai titoli. Ora funzionano in minipad, nell'HTML esportato e nella pagina di stampa, anche con accenti e titoli uguali.
+  - L'indice contava come titoli le righe con `#` dentro il codice.
+  - In stampa e nel PDF compariva "minipad" al posto del titolo della nota.
+- **Note create dalle chat**: prendono il nome della domanda, senza "Turno 1".
+
 ## [v1.6.1.1] - 2026-12-29
 
 ### Esportazione .tex e .txt
