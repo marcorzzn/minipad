@@ -71,3 +71,12 @@ test('la pagina usa la stessa versione di DOMPurify, con l\'impronta giusta, anc
   assert.ok(read('sw.js').toString().includes(`'${url}'`));
   assert.equal(w.DOMPurify.version, version);
 });
+
+test('Mermaid: stessa versione e stessa impronta nella pagina, offline e nelle pagine esportate', () => {
+  const index = read('index.html').toString();
+  const [tag, url] = index.match(/src="(https:[^"]*\/mermaid@[\d.]+\/[^"]*)" integrity="sha384-[^"]+" crossorigin="anonymous"/);
+  assert.ok(read('js/export.js').toString().includes(tag));
+  assert.ok(read('sw.js').toString().includes(`'${url}'`));
+  const all = ['index.html', 'sw.js', 'js/export.js'].map((f) => read(f).toString()).join('');
+  assert.equal(new Set(all.match(/mermaid@[\d.]+/g)).size, 1);
+});

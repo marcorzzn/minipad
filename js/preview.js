@@ -89,7 +89,7 @@ window.MiniPadPreview = (function () {
         theme: 'default',
         securityLevel: 'strict',
         fontFamily: 'inherit',
-        htmlLabels: false
+        htmlLabels: true // servono per le formule dentro i diagrammi
       });
     }
   }

@@ -38,7 +38,7 @@ const urlsToCache = [
   'https://cdn.jsdelivr.net/npm/idb-keyval@6.3.0/dist/umd.js',
 
   // Nuove librerie (Mermaid, Turndown, html2pdf)
-  'https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js',
+  'https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js',
   'https://cdn.jsdelivr.net/npm/turndown@7.2.5/dist/turndown.js',
   'https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js',
   'https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js'

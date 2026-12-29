@@ -13,6 +13,13 @@
  *   - Modale impostazioni stampa e PDF (margini, font size, orientamento, regole anti-spezzamento)
  */
 window.MiniPadExport = (function () {
+  // Mermaid per le pagine esportate e stampate: stessa versione e impronta di index.html
+  const MERMAID_SCRIPTS = `<script>
+      if (!Array.prototype.at) Array.prototype.at = function (n) { n = Math.trunc(n) || 0; return this[n < 0 ? n + this.length : n]; };
+      if (!Object.hasOwn) Object.hasOwn = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+<\/script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js" integrity="sha384-z0cuOi4jvuyyFKlaE/uufTDT1IuX+FasUgwIYWcQpTQbzihEruzZs4waB7YMxREO" crossorigin="anonymous"><\/script>`;
+
   const LATEX_ESCAPE = {
     '\\': '\\textbackslash{}',
     '&': '\\&',
@@ -449,7 +456,7 @@ window.MiniPadExport = (function () {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
-<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"><\/script>
+${MERMAID_SCRIPTS}
 <style>
   :root { color-scheme: light dark; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -487,7 +494,7 @@ ${body}
       if (typeof mermaid === 'undefined') return;
       try {
         mermaid.initialize({ startOnLoad: false, securityLevel: 'strict',
-          htmlLabels: false, theme: 'default' });
+          htmlLabels: true, theme: 'default' });
         const nodes = document.querySelectorAll('pre.mermaid, .mermaid');
         if (nodes.length > 0) {
           if (typeof mermaid.run === 'function') {
@@ -831,7 +838,7 @@ ${body}
 <meta charset="UTF-8">
 <title>${escapeHtml(name || 'minipad')}</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
-<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"><\/script>
+${MERMAID_SCRIPTS}
 <style>
   @page {
     size: A4 ${orientationVal};
@@ -1002,7 +1009,7 @@ ${opts.footerDate ? `
     async function init() {
       if (typeof mermaid !== 'undefined') {
         try {
-          mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'strict', htmlLabels: false });
+          mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'strict', htmlLabels: true });
           const nodes = document.querySelectorAll('.mermaid');
           if (nodes.length > 0) {
             await mermaid.run({ nodes: Array.from(nodes) });

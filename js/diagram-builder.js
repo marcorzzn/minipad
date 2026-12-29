@@ -166,7 +166,7 @@ window.MiniPadDiagramBuilder = (function () {
       mermaid.initialize({
         startOnLoad: false,
         securityLevel: 'strict',
-        htmlLabels: false,
+        htmlLabels: true,
         theme: document.body.classList.contains('force-dark') ||
                document.body.classList.contains('dark-mode')
                ? 'dark' : 'default'
