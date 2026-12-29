@@ -663,7 +663,7 @@ body.dark-mode[data-theme="sepia"] { --mp-accent-text: #000000; --mp-accent: var
   text-align: center;
   margin: 0.8em 0;
 }
-.mp-print-sheet .mermaid svg { max-width: 100% !important; height: auto !important; }
+.mp-print-sheet .mermaid svg { max-width: 100%; height: auto !important; }
 
 /* Temi specifici del foglio */
 .mp-print-sheet.theme-academic th { background: #e8e8e8; }

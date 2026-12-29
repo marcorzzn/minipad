@@ -28,6 +28,19 @@ window.MiniPadPreview = (function () {
       .replace(/'/g, '&#39;');
   }
 
+  /**
+   * Accanto a ogni formula KaTeX scrive il MathML: lo leggono i lettori di schermo e contiene il
+   * sorgente LaTeX. DOMPurify lo toglierebbe, e permetterlo a tutto l'HTML delle note sarebbe un
+   * rischio: quello scritto da KaTeX (che protegge il testo dell'utente) si mette da parte qui e
+   * si rimette dopo la pulizia. L'HTML della nota passa sempre dal filtro.
+   */
+  let _mathml = null; // { key, list } durante un renderToHTML
+  function setMathmlAside(html) {
+    if (!_mathml) return html;
+    return html.replace(/(<span class="katex-mathml">)([\s\S]*?<\/math>)(?=<\/span>)/, (_, open, math) =>
+      `${open}mpmath-${_mathml.key}-${_mathml.list.push(math) - 1}-`);
+  }
+
   function init() {
     if (_initialized) return;
     _initialized = true;
@@ -38,15 +51,18 @@ window.MiniPadPreview = (function () {
     }
 
     if (typeof markedKatex === 'function') {
-      marked.use(
-        markedKatex({
-          throwOnError: false,
-          displayMode: false,
-          output: 'htmlAndMathml',
-          nonStandard: true,
-          strict: false
-        })
-      );
+      const math = markedKatex({
+        throwOnError: false,
+        displayMode: false,
+        output: 'htmlAndMathml',
+        nonStandard: true,
+        strict: false
+      });
+      math.extensions.forEach(ext => {
+        const render = ext.renderer;
+        ext.renderer = function (token) { return setMathmlAside(render.call(this, token)); };
+      });
+      marked.use(math);
     }
 
     // Blocchi ```mermaid → <pre class="mermaid"> (gli altri blocchi usano il renderer standard).
@@ -211,12 +227,14 @@ window.MiniPadPreview = (function () {
     }));
 
     let html;
+    const mathml = _mathml = { key: generateRenderId(), list: [] };
     try {
       html = marked.parse(source);
     } catch (e) {
       console.error('[Preview] parse error', e);
       html = `<pre>${escapeHtml(source)}</pre>`;
     }
+    _mathml = null;
 
     if (typeof DOMPurify !== 'undefined') {
       html = DOMPurify.sanitize(html, {
@@ -226,6 +244,12 @@ window.MiniPadPreview = (function () {
       });
     }
 
+    if (mathml.list.length) {
+      // Solo come contenuto del suo <span>: dentro un attributo le virgolette sarebbero &quot;
+      html = html
+        .replace(new RegExp(`(<span class="katex-mathml">)mpmath-${mathml.key}-(\\d+)-(?=</span>)`, 'g'), (_, open, n) => open + mathml.list[+n])
+        .replace(new RegExp(`mpmath-${mathml.key}-\\d+-`, 'g'), '');
+    }
     if (anchors) html = addHeadingIds(html);
     if (photos.length) html = html.replace(/data:image\/png;base64,MiniPadPhoto(\d+)x/g, (t, n) => photos[+n] || t);
     return html;
@@ -447,6 +471,50 @@ window.MiniPadPreview = (function () {
     return c.el;
   }
 
+  /**
+   * Copia di un testo con formule: nel testo semplice ogni formula diventa $LaTeX$.
+   * Autosufficiente: finisce anche dentro le pagine HTML esportate.
+   */
+  function copyWithTex(e) {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !e.clipboardData) return;
+    const range = sel.getRangeAt(0).cloneRange();
+    const formula = (n) => {
+      const el = n.nodeType === 1 ? n : n.parentElement;
+      return el && (el.closest('.katex-display') || el.closest('.katex'));
+    };
+    const first = formula(range.startContainer);
+    const last = formula(range.endContainer);
+    if (first) range.setStartBefore(first);
+    if (last) range.setEndAfter(last);
+
+    const box = document.createElement('div');
+    box.appendChild(range.cloneContents());
+    if (!box.querySelector('.katex annotation')) return;
+    const html = box.innerHTML;
+    box.querySelectorAll('.katex').forEach(k => {
+      const tex = k.querySelector('annotation');
+      const mark = k.closest('.katex-display') ? '$$' : '$';
+      if (tex) k.replaceWith(document.createTextNode(mark + tex.textContent + mark));
+    });
+    box.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px';
+    document.body.appendChild(box); // innerText mette gli a capo solo se l'elemento è nella pagina
+    const text = box.innerText === undefined ? box.textContent : box.innerText;
+    box.remove();
+    e.clipboardData.setData('text/html', html);
+    e.clipboardData.setData('text/plain', text.trim());
+    e.preventDefault();
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('copy', (e) => {
+      const sel = window.getSelection();
+      const el = getEl();
+      const typing = e.target && e.target.closest && e.target.closest('textarea, input, .CodeMirror');
+      if (!typing && el && sel && el.contains(sel.anchorNode)) copyWithTex(e);
+    });
+  }
+
   function renderAll() { _chunks.forEach(fillChunk); }
 
   if (typeof window !== 'undefined') window.addEventListener('beforeprint', renderAll);
@@ -466,6 +534,7 @@ window.MiniPadPreview = (function () {
     renderToHTML,
     headings,
     openAnchor,
+    copyWithTex,
     replacePhotos,
     updatePreviewWithContent,
     updatePreviewDebounced,

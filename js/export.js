@@ -481,6 +481,7 @@ window.MiniPadExport = (function () {
 <body>
 ${body}
 <script>
+  document.addEventListener('copy', ${MiniPadPreview.copyWithTex});
   (function () {
     async function renderMermaid() {
       if (typeof mermaid === 'undefined') return;
@@ -719,6 +720,8 @@ ${body}
     }
 
     holder.innerHTML = html;
+    // Nel PDF, che è un'immagine, il testo nascosto delle formule comparirebbe due volte
+    holder.querySelectorAll('.katex-mathml').forEach(el => el.remove());
     document.body.appendChild(holder);
 
     if (opts.avoidBreaks) {
@@ -952,7 +955,7 @@ ${body}
     ${opts.avoidBreaks ? 'break-inside: avoid !important; page-break-inside: avoid !important;' : ''}
   }
   .mermaid svg {
-    max-width: 100% !important;
+    max-width: 100%;
     height: auto !important;
   }
   .katex-display {
@@ -999,7 +1002,7 @@ ${opts.footerDate ? `
     async function init() {
       if (typeof mermaid !== 'undefined') {
         try {
-          mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' });
+          mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'strict', htmlLabels: false });
           const nodes = document.querySelectorAll('.mermaid');
           if (nodes.length > 0) {
             await mermaid.run({ nodes: Array.from(nodes) });
