@@ -2,6 +2,20 @@
 
 Tutte le modifiche significative a questo progetto sono documentate in questo file.
 
+## [v1.6.1.6] - 2026-12-29
+
+La ricerca (Ctrl+F) evidenzia i risultati e li raggiunge uno per uno: Invio va al successivo, Maiusc+Invio al precedente, e accanto si legge la posizione, per esempio `2 / 5`. Prima li contava soltanto. Se c'è una parola selezionata, la ricerca parte da quella.
+
+Con un clic destro su una nota la si può fissare in alto o duplicare. Una nota fissata, quando la si libera, torna nel suo gruppo.
+
+Dal menu della nota "Sposta in" ora mostra il gruppo attuale, quindi si può anche scegliere di toglierla dal gruppo. La prima nota di ogni gruppo è allineata alle altre.
+
+*English.* Search (Ctrl+F) highlights the results and moves through them one by one: Enter goes to the next, Shift+Enter to the previous, and the position is shown alongside, for example `2 / 5`. Before, it only counted them. If a word is selected, the search starts from it.
+
+Right-click a note to pin it to the top or duplicate it. When a pinned note is unpinned, it goes back to its group.
+
+In the note menu, "Move to" now shows the current group, so a note can also be taken out of it. The first note in each group is aligned with the others.
+
 ## [v1.6.1.5] - 2026-12-29
 
 Le caselle `- [ ]` si spuntano con un clic nell'anteprima, e il testo della nota si aggiorna. Nelle pagine stampate ed esportate restano ferme.
