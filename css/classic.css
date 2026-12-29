@@ -29,28 +29,12 @@
   --mp-font-sm:   12px;
 }
 
-/* Dark mode: barra inverte, icone schiariscono */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --mp-bg:          #1c1c1c;
-    --mp-bg-bar:      #2a2a2a;
-    --mp-bg-panel:    #232323;
-    --mp-bg-hover:    #363636;
-    --mp-bg-active:   #404040;
-    --mp-bg-drop:     #2a2a2a;
-    --mp-text:        #e8e8e8;
-    --mp-text-muted:  #a0a0a0;
-    --mp-border-soft: #454545;
-    --mp-border-hard: #8a8a8a;
-    --mp-accent:      #4a9eff;
-    --mp-accent-text: #ffffff;
-  }
-}
 body.force-light { color-scheme: light; }
 body.force-dark  { color-scheme: dark; }
 
 /* Inclusione per compatibilità con dark-mode manuale di Minipad */
 body.dark-mode {
+  color-scheme: dark; /* anche barre di scorrimento e caselle */
   --mp-bg:          #1c1c1c;
   --mp-bg-bar:      #2a2a2a;
   --mp-bg-panel:    #232323;
@@ -64,6 +48,26 @@ body.dark-mode {
   --mp-accent:      #4a9eff;
   --mp-accent-text: #ffffff;
 }
+
+/* Temi: menù, barre e finestre seguono i colori della nota */
+body[data-theme="sepia"],
+body[data-theme="hacker"] {
+  --toolbar-bg:     var(--sidebar-bg);
+  --mp-bg:          var(--bg-color);
+  --mp-bg-bar:      var(--sidebar-bg);
+  --mp-bg-panel:    var(--sidebar-bg);
+  --mp-bg-hover:    var(--border-color);
+  --mp-bg-active:   var(--border-color);
+  --mp-bg-drop:     var(--bg-color);
+  --mp-text:        var(--text-color);
+  --mp-text-muted:  var(--text-color);
+  --mp-border-soft: var(--math-btn-border);
+  --mp-border-hard: var(--text-color);
+  --mp-accent:      var(--accent-color);
+}
+body[data-theme="sepia"] { --mp-accent: #a04a12; }
+body.dark-mode[data-theme="hacker"] { --mp-accent-text: #000000; }
+body.dark-mode[data-theme="sepia"] { --mp-accent-text: #000000; --mp-accent: var(--accent-color); }
 
 /* ===== Menu bar ===== */
 .mp-menubar {
@@ -99,7 +103,7 @@ body.dark-mode {
   background: var(--mp-bg-drop);
   border: 1px solid var(--mp-border-hard);
   z-index: 1000;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.25);
 }
 
 .mp-menu:hover > .mp-drop,
@@ -187,7 +191,6 @@ body.dark-mode {
   color: inherit;
   font: inherit;
   font-size: var(--mp-font-sm);
-  border-radius: 3px;
   cursor: pointer;
   gap: 2px;
 }
@@ -259,7 +262,6 @@ body.dark-mode {
   height: 26px;
   padding: 0 3px;
   border: 1px solid var(--mp-border-soft);
-  border-radius: 3px;
   background: var(--mp-bg);
   color: var(--mp-text);
   font: var(--mp-font-sm) var(--mp-font);
@@ -273,7 +275,6 @@ body.dark-mode {
   height: 26px;
   padding: 0 2px;
   border: 1px solid var(--mp-border-soft);
-  border-radius: 3px;
   background: var(--mp-bg);
   color: var(--mp-text);
   font: var(--mp-font-sm) var(--mp-font);
@@ -285,13 +286,11 @@ body.dark-mode {
   position: fixed;
   top: 48px;
   right: 20px;
-  background: #1a1a1a;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 500;
+  background: var(--mp-bg-drop);
+  color: var(--mp-text);
+  border: 1px solid var(--mp-border-hard);
+  font: var(--mp-font-sm) var(--mp-font);
   padding: 4px 10px;
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.25s ease;
@@ -327,8 +326,6 @@ body.dark-mode {
   font-size: 11px;
   font-weight: 600;
   color: var(--mp-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   white-space: nowrap;
 }
 
@@ -340,7 +337,6 @@ body.dark-mode {
   background: var(--mp-bg);
   color: var(--mp-text);
   border: 1px solid var(--mp-border-soft);
-  border-radius: 3px;
   cursor: pointer;
   max-width: 180px;
 }
@@ -360,7 +356,6 @@ body.dark-mode {
   background: var(--mp-bg);
   color: var(--mp-text);
   border: 1px solid var(--mp-border-soft);
-  border-radius: 3px;
 }
 
 .mp-math-search-icon {
@@ -389,24 +384,6 @@ body.dark-mode {
   white-space: nowrap;
 }
 
-.mp-math-close-btn {
-  height: 24px;
-  padding: 0 8px;
-  font-size: 11px;
-  font-weight: 500;
-  background: none;
-  border: 1px solid var(--mp-border-soft);
-  border-radius: 3px;
-  color: var(--mp-text);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.mp-math-close-btn:hover {
-  background: var(--mp-bg-hover);
-  border-color: var(--mp-border-hard);
-}
-
 .math-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -424,13 +401,11 @@ body.dark-mode {
   padding: 2px 8px;
   font-size: 11px;
   cursor: pointer;
-  border-radius: 3px;
   border: 1px solid var(--mp-border-soft);
   background: var(--mp-bg);
   color: var(--mp-text-muted);
   white-space: nowrap;
   user-select: none;
-  transition: all 0.1s ease;
 }
 
 .math-tab:hover {
@@ -466,26 +441,19 @@ body.dark-mode {
   min-width: 44px;
   background: var(--mp-bg-panel);
   border: 1px solid var(--mp-border-soft);
-  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   color: var(--mp-text);
-  transition: all 0.1s ease;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
 }
 
 .math-btn:hover {
   background: var(--mp-bg-hover);
   border-color: var(--mp-accent);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 5px rgba(0,0,0,0.08);
 }
 
-.math-btn:active {
-  transform: translateY(0);
-}
+.math-btn:active { background: var(--mp-bg-active); }
 
 .mp-math-empty {
   grid-column: 1 / -1;
@@ -493,31 +461,6 @@ body.dark-mode {
   text-align: center;
   color: var(--mp-text-muted);
   font-size: 12px;
-}
-
-/* Dark mode manuale */
-body.force-dark .mp-menubar,
-body.force-dark .mp-toolbar,
-body.force-dark #math-toolbar,
-body.dark-mode .mp-menubar,
-body.dark-mode .mp-toolbar,
-body.dark-mode #math-toolbar {
-  --mp-bg-bar:      #2a2a2a;
-  --mp-bg-panel:    #232323;
-  --mp-bg-hover:    #363636;
-  --mp-bg-active:   #404040;
-  --mp-bg-drop:     #2a2a2a;
-  --mp-text:        #e8e8e8;
-  --mp-text-muted:  #a0a0a0;
-  --mp-border-soft: #454545;
-  --mp-border-hard: #8a8a8a;
-  --mp-accent:      #4a9eff;
-}
-
-body.force-dark .mp-save-toast,
-body.dark-mode .mp-save-toast {
-  background: #f0f0f0;
-  color: #111;
 }
 
 /* Nasconde la vecchia toolbar se ancora presente */
@@ -535,37 +478,24 @@ body.dark-mode .mp-save-toast {
 }
 
 /* Tab di selezione modalità: Stampa vs Esporta PDF */
-.mp-modal-mode-tabs {
-  display: inline-flex;
-  background: var(--mp-bevel-dark, #d0d0d0);
-  padding: 2px;
-  border-radius: 4px;
-  border: 1px solid var(--mp-border, #999);
-  gap: 2px;
-  margin-left: 8px;
-}
+.mp-modal-mode-tabs { display: inline-flex; }
 
 .mp-mode-tab {
-  border: none;
-  background: transparent;
-  padding: 3px 10px;
-  font-size: 11px;
-  font-weight: 500;
+  height: 22px;
+  padding: 0 10px;
+  border: 1px solid var(--mp-border-hard);
+  background: var(--mp-bg);
+  color: var(--mp-text);
+  font: var(--mp-font-sm) var(--mp-font);
   cursor: pointer;
-  border-radius: 3px;
-  color: var(--mp-text, #222);
-  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.mp-mode-tab:hover {
-  background: rgba(255, 255, 255, 0.5);
-}
+.mp-mode-tab + .mp-mode-tab { border-left: 0; }
+.mp-mode-tab:hover { background: var(--mp-bg-hover); }
 
 .mp-mode-tab.is-active {
-  background: var(--mp-surface, #fff);
-  color: var(--mp-primary, #0067c0);
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  background: var(--mp-accent);
+  color: var(--mp-accent-text);
 }
 
 .mp-print-body {
@@ -599,12 +529,6 @@ body.dark-mode .mp-save-toast {
 }
 
 .mp-print-preview-badge {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 2px 6px;
-  background: var(--mp-bg-panel);
-  border: 1px solid var(--mp-border-soft);
-  border-radius: 2px;
   color: var(--mp-text-muted);
 }
 
@@ -623,12 +547,10 @@ body.dark-mode .mp-save-toast {
 .mp-print-sheet {
   background: #ffffff;
   color: #1a1a1a;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   width: 100%;
   max-width: 520px;
   min-height: 720px;
   box-sizing: border-box;
-  transition: all 0.2s ease;
   word-wrap: break-word;
   overflow-wrap: break-word;
   user-select: text;
@@ -684,7 +606,7 @@ body.dark-mode .mp-save-toast {
   position: relative;
 }
 .mp-print-sheet-content.h1-break-active h1:not(:first-of-type)::before {
-  content: '✂ Inizio Nuova Pagina (H1)';
+  content: 'Inizio Nuova Pagina (H1)';
   position: absolute;
   top: -10px;
   right: 0;
@@ -817,9 +739,7 @@ body.dark-mode .mp-save-toast {
   font-size: 11.5px;
   color: var(--mp-text-muted);
   line-height: 1.45;
-  background: var(--mp-bg-panel);
-  border-left: 3px solid var(--mp-accent);
-  padding: 8px 10px;
+  padding: 8px 0;
 }
 
 @media (max-width: 860px) {
@@ -847,7 +767,7 @@ body.dark-mode .mp-save-toast {
 }
 
 #preview-content .page-break::before {
-  content: '✂ Salto Pagina (A4)';
+  content: 'Salto Pagina (A4)';
   position: absolute;
   top: -11px;
   right: 16px;
@@ -856,7 +776,6 @@ body.dark-mode .mp-save-toast {
   color: var(--mp-text-muted, #666);
   background: var(--mp-bg, #fff);
   padding: 0 8px;
-  letter-spacing: 0.5px;
 }
 
 /* =============================================================
@@ -946,3 +865,52 @@ body.dark-mode .mp-save-toast {
   color: var(--text-color);
   font-size: 0.85em;
 }
+
+/* =============================================================
+   Elementi comuni a menù, barre e finestre
+   ============================================================= */
+.mp-field {
+  height: 26px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: 1px solid var(--mp-border-soft);
+  background: var(--mp-bg);
+  color: var(--mp-text);
+  font: var(--mp-font-sm) var(--mp-font);
+}
+
+.mp-i-up { transform: rotate(180deg); }
+
+#find-bar {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--mp-bg-bar);
+  border-bottom: 1px solid var(--mp-border-soft);
+  color: var(--mp-text);
+  font: var(--mp-font-sm) var(--mp-font);
+}
+
+#find-bar .mp-field { width: 180px; }
+#find-bar .mp-modal-close { margin-left: auto; }
+#find-count { color: var(--mp-text-muted); }
+
+#sidebar .format-btn { gap: 2px; font: var(--mp-font-sm) var(--mp-font); }
+#sidebar .format-btn .mp-i { width: 12px; height: 12px; }
+.group-btn .mp-i, .group-toggle .mp-i { width: 12px; height: 12px; }
+
+.mp-modal-heading { display: flex; align-items: center; gap: 12px; }
+
+/* Guida */
+.mp-modal.mp-modal-help { max-width: 760px; }
+
+.mp-help-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 18px 14px;
+  line-height: 1.5;
+}
+
+.mp-help-body h3 { margin: 16px 0 6px; font-size: 14px; }

@@ -304,8 +304,8 @@
             // Force display block first to get accurate rects if needed, though they are fixed
             const rect = btnEl.getBoundingClientRect();
             menu.style.top = (rect.bottom + 2) + 'px';
-            menu.style.left = Math.min(rect.left, window.innerWidth - 210) + 'px';
             menu.classList.add('show');
+            menu.style.left = Math.max(0, Math.min(rect.left, window.innerWidth - menu.offsetWidth - 8)) + 'px';
         }
 
         function toggleFileMenu(e) {
@@ -379,15 +379,14 @@
 
             categories.forEach(cat => {
                 const catTitle = document.createElement('div');
-                catTitle.style.cssText = "font-size: 11px; font-weight: bold; color: #888; padding: 4px 12px; margin-top: 4px;";
-                catTitle.textContent = cat.toUpperCase();
+                catTitle.className = 'dropdown-title';
+                catTitle.textContent = cat;
                 menu.appendChild(catTitle);
 
                 const items = diagramTemplates.filter(t => (t.category || "Altri") === cat);
                 items.forEach(item => {
                     const div = document.createElement('div');
                     div.className = 'dropdown-item';
-                    div.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; cursor: pointer;";
 
                     const titleSpan = document.createElement('span');
                     titleSpan.textContent = item.title;

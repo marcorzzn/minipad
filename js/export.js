@@ -682,7 +682,7 @@ ${body}
     if (opts.footerDate) {
       html += `
         <div style="border-top:1px solid #ccc;padding-top:6px;margin-top:24px;display:flex;justify-content:space-between;font-size:0.8em;color:#777;">
-          <span>MiniPad — Documento esportato</span>
+          <span>minipad — Documento esportato</span>
           <span>${new Date().toLocaleDateString('it-IT')} ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</span>
         </div>
       `;
@@ -960,7 +960,7 @@ ${opts.headerTitle ? `
 ${body}
 ${opts.footerDate ? `
   <div class="mp-print-footer">
-    <span>MiniPad — Documento formattato</span>
+    <span>minipad — Documento formattato</span>
     <span>Generato il ${new Date().toLocaleDateString('it-IT')} alle ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</span>
   </div>
 ` : ''}
@@ -1073,7 +1073,7 @@ ${opts.footerDate ? `
     if (footerDate) {
       html += `
         <div class="mp-print-sheet-footer">
-          <span>MiniPad — Anteprima di Stampa</span>
+          <span>minipad — Anteprima di Stampa</span>
           <span>${new Date().toLocaleDateString('it-IT')} ${new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</span>
         </div>
       `;
@@ -1085,7 +1085,7 @@ ${opts.footerDate ? `
     if (badge) {
       const orientLabel = orientation === 'landscape' ? 'A4 Orizzontale' : 'A4 Verticale';
       const marginLabel = margins === 'compact' ? '10 mm' : (margins === 'wide' ? '25 mm' : (margins === 'zero' ? '6 mm' : '15 mm'));
-      badge.textContent = `${orientLabel} • ${marginLabel}`;
+      badge.textContent = `${orientLabel}, ${marginLabel}`;
     }
 
     const mermaidNodes = sheetEl.querySelectorAll('.mermaid');
@@ -1122,8 +1122,8 @@ ${opts.footerDate ? `
 
     if (titleEl) {
       titleEl.textContent = _currentPrintMode === 'pdf'
-        ? 'Esporta PDF — Impostazioni & Anteprima'
-        : 'Stampa & PDF Vettoriale — Impostazioni & Anteprima';
+        ? 'Esporta PDF'
+        : 'Stampa';
     }
 
     if (btnDirectPdf && btnPrintConfirm) {
@@ -1138,8 +1138,8 @@ ${opts.footerDate ? `
 
     if (tipEl) {
       tipEl.innerHTML = _currentPrintMode === 'pdf'
-        ? '💡 L\'anteprima a sinistra mostra il layout A4 del PDF. Clicca su <strong>"Scarica PDF Diretto"</strong> per scaricare il file PDF con lo stile scelto.'
-        : '💡 L\'anteprima a sinistra mostra il rendering fedele in scala A4. Per il miglior risultato vettoriale premi <strong>"Stampa / Salva PDF"</strong>.';
+        ? 'L\'anteprima a sinistra mostra il layout A4 del PDF. Clicca su <strong>"Scarica PDF Diretto"</strong> per scaricare il file PDF con lo stile scelto.'
+        : 'L\'anteprima a sinistra mostra il rendering fedele in scala A4. Per il miglior risultato vettoriale premi <strong>"Stampa / Salva PDF"</strong>.';
     }
   }
 

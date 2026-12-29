@@ -699,9 +699,9 @@ window.MiniPadChatIndexer = (function () {
     }
     const turns = parseChatText(val);
     if (turns.length) {
-      const src = _lastPasteSource ? ` · ${_lastPasteSource}` : '';
+      const src = _lastPasteSource ? ` | ${_lastPasteSource}` : '';
       el.className = 'mp-chat-detect is-ok';
-      el.textContent = `✓ ${t('detected')}: ${turns.length} ${t('turns')}${src}`;
+      el.textContent = `${t('detected')}: ${turns.length} ${t('turns')}${src}`;
     } else {
       el.className = 'mp-chat-detect is-warn';
       el.textContent = t('detectNone') + ' ' + t('detectHint');
@@ -771,7 +771,7 @@ window.MiniPadChatIndexer = (function () {
     }
     el.innerHTML = '';
     const msg = document.createElement('span');
-    msg.textContent = `💬 ${t('detected')} (${chat.source}): ${chat.turns.length} ${t('turns')}`;
+    msg.textContent = `${t('detected')} (${chat.source}): ${chat.turns.length} ${t('turns')}`;
     const bIndex = document.createElement('button');
     bIndex.className = 'mp-modal-btn is-primary';
     bIndex.textContent = t('index');
@@ -792,9 +792,9 @@ window.MiniPadChatIndexer = (function () {
     bOpen.textContent = t('openIndex');
     bOpen.onclick = () => { hideToast(); togglePanel(true); };
     const bClose = document.createElement('button');
-    bClose.className = 'mp-chat-toast-close';
+    bClose.className = 'mp-modal-close';
     bClose.setAttribute('aria-label', 'Chiudi');
-    bClose.textContent = '✕';
+    bClose.innerHTML = '<svg class="mp-i"><use href="#i-close"/></svg>';
     bClose.onclick = () => { if (mark) mark.clear(); hideToast(); };
     el.append(msg, bIndex, bOpen, bClose);
     el.classList.add('is-visible');
@@ -991,7 +991,7 @@ window.MiniPadChatIndexer = (function () {
 
     if (statsEl) {
       const left = turns.length
-        ? (_query ? `${visible.length} ${t('of')} ${turns.length} ${t('turns')}` : `${turns.length} ${t('turns')} · ${sections} ${t('sections')}`)
+        ? (_query ? `${visible.length} ${t('of')} ${turns.length} ${t('turns')}` : `${turns.length} ${t('turns')} | ${sections} ${t('sections')}`)
         : `${items.length} ${t('sections')}`;
       statsEl.innerHTML = `<span>${escapeHtml(left)}</span><span class="mp-chat-index-keys" title="Alt+↑ / Alt+↓">Alt ↑↓</span>`;
     }

@@ -738,16 +738,16 @@ function renderSidebar() {
         }
 
         const isUncategorized = group.id === null;
-        const collapseIcon = isUncategorized ? '' : (group.collapsed ? '▶' : '▼');
+        const icon = (name) => `<svg class="mp-i"><use href="#${name}"/></svg>`;
         
         groupHeader.innerHTML = `
             <div style="display:flex; width:100%; align-items:center;" ${headerDragEvents}>
-                <span class="group-toggle">${collapseIcon}</span>
+                <span class="group-toggle${group.collapsed ? ' is-collapsed' : ''}">${isUncategorized ? '' : icon('i-caret')}</span>
                 <span class="group-name">${escapeHtml(group.name)}</span>
                 ${!isUncategorized ? `
                     <span class="group-actions">
-                        <button class="group-btn" title="Rinomina">✏️</button>
-                        <button class="group-btn" title="Elimina">🗑️</button>
+                        <button class="group-btn" title="Rinomina">${icon('i-rename')}</button>
+                        <button class="group-btn" title="Elimina">${icon('i-trash')}</button>
                     </span>
                 ` : ''}
             </div>
@@ -937,15 +937,15 @@ function showTabContextMenu(e, tabId, tabName) {
     const groupOptions = groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
     
     contextMenuEl.innerHTML = `
-        <div class="context-menu-item" id="ctx-rename">✏️ Rinomina</div>
-        <div class="context-menu-item" onclick="event.stopPropagation()">
-            📁 Sposta in: 
-            <select id="ctx-group-select" style="margin-left:5px; max-width:80px; font-size:12px;">
+        <div class="dropdown-item" id="ctx-rename">Rinomina</div>
+        <div class="dropdown-row" onclick="event.stopPropagation()">
+            <label for="ctx-group-select">Sposta in:</label>
+            <select id="ctx-group-select" class="mp-field">
                 <option value="">(Senza Gruppo)</option>
                 ${groupOptions}
             </select>
         </div>
-        <div class="context-menu-item danger" id="ctx-delete">🗑️ Elimina</div>
+        <div class="dropdown-item" id="ctx-delete">Elimina</div>
     `;
     
     contextMenuEl.style.left = `${e.pageX}px`;
@@ -1591,12 +1591,11 @@ document.addEventListener("fullscreenchange", () => {
 // ===== Help Modal =====
 function openHelp() {
     const m = document.getElementById('help-modal');
-    m.style.display = 'flex';
-    m.style.zIndex = '3001';
+    m.classList.add('is-open');
 }
 
 function closeHelp() { 
-    document.getElementById('help-modal').style.display = 'none'; 
+    document.getElementById('help-modal').classList.remove('is-open'); 
 }
 
 // ===== Keyboard Shortcuts =====

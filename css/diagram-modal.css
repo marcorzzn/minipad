@@ -28,7 +28,7 @@ body.mp-modal-open { overflow: hidden; }
   border-radius: 0;
   font: var(--mp-font-size) var(--mp-font);
   color: var(--mp-text);
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
   overflow: hidden;
 }
 
@@ -136,8 +136,6 @@ body.mp-modal-open { overflow: hidden; }
   border-bottom: 1px solid var(--mp-border-soft);
   font: 700 var(--mp-font-sm) var(--mp-font);
   color: var(--mp-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   flex-shrink: 0;
 }
 
@@ -261,6 +259,7 @@ body.mp-modal-open { overflow: hidden; }
 
 .mp-modal-btn {
   height: 26px;
+  white-space: nowrap;
   padding: 0 14px;
   border: 1px solid var(--mp-border-hard);
   background: var(--mp-bg);
@@ -301,3 +300,6 @@ body.mp-modal-open { overflow: hidden; }
   .mp-modal { max-height: 95vh; }
 }
 
+@media (max-width: 600px) {
+  .mp-modal-footer { flex-wrap: wrap; height: auto; padding-top: 8px; padding-bottom: 8px; }
+}

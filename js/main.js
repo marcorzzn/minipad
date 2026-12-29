@@ -17,19 +17,7 @@ function applyLanguage() {
     // Translate all elements with data-i18n attribute
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-
-        const translation = getStr(key);
-        let emoji = "";
-        if (el.innerHTML.includes("📄")) emoji = "📄 ";
-        if (el.innerHTML.includes("💾")) emoji = "💾 ";
-        if (el.innerHTML.includes("🗑")) emoji = "🗑 ";
-        if (el.innerHTML.includes("⬇")) emoji = "⬇ ";
-        if (el.innerHTML.includes("⬆")) emoji = "⬆ ";
-        if (el.innerHTML.includes("📥")) emoji = "📥 ";
-        if (el.innerHTML.includes("🖨")) emoji = "🖨 ";
-        if (el.innerHTML.includes("ℹ️")) emoji = "ℹ️ ";
-
-        el.textContent = emoji + translation;
+        el.textContent = getStr(key);
     });
 
     // UI elements
@@ -68,7 +56,7 @@ function applyLanguage() {
     const sSearch = document.getElementById('sidebar-search');
     if (sSearch) sSearch.placeholder = getStr('sidebar_search');
     const instBtn = document.getElementById('install-btn');
-    if (instBtn) instBtn.textContent = '📱 ' + getStr('install_pwa');
+    if (instBtn) instBtn.textContent = getStr('install_pwa');
     const sLeft = document.getElementById('status-left');
     if (sLeft && (sLeft.textContent === i18n['it']['status_ready'] || sLeft.textContent === i18n['en']['status_ready'])) sLeft.textContent = getStr('status_ready');
 
