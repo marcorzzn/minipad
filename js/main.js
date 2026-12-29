@@ -73,6 +73,7 @@ function applyLanguage() {
     if (sLeft && (sLeft.textContent === i18n['it']['status_ready'] || sLeft.textContent === i18n['en']['status_ready'])) sLeft.textContent = getStr('status_ready');
 
     renderSaveStatus();
+    renderBackupReminder();
 
     const helpIt = document.getElementById('help-it');
     const helpEn = document.getElementById('help-en');

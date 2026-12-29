@@ -822,6 +822,30 @@
             white-space: nowrap;
         }
 
+        /* Promemoria di backup: stesso aspetto del resto della barra */
+        #backup-reminder {
+            flex-shrink: 0;
+            margin-left: auto;
+            padding-left: 10px;
+            white-space: nowrap;
+        }
+
+        #backup-reminder button {
+            padding: 0 4px;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            opacity: 0.8;
+            cursor: pointer;
+        }
+
+        #backup-reminder button:hover,
+        #backup-reminder button:focus-visible {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
         #status-right {
             flex-shrink: 0;
             margin-left: 10px;

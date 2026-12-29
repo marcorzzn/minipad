@@ -594,6 +594,10 @@
                 <!-- Status Bar -->
                 <div id="statusbar">
                     <span id="status-left">Pronto</span>
+                    <span id="backup-reminder" hidden>
+                        <button id="backup-now" onclick="exportBackup()"></button>
+                        <button id="backup-later" onclick="postponeBackup()">&times;</button>
+                    </span>
                     <span id="status-right">minipad ready</span>
                 </div>
             </div> <!-- End workspace-wrapper -->

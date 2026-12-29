@@ -736,6 +736,7 @@ function handleInput() {
         });
     }
 
+    noteBackupNeeded();
     renderSaveStatus('saving');
     clearTimeout(autoSaveTimeout);
     // Dopo una pausa di un secondo, ma mai più di tre anche se si scrive senza fermarsi
@@ -1053,6 +1054,7 @@ function initStorageEvents() {
     }
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') flushPendingChanges();
+        else renderBackupReminder();
     });
     window.addEventListener('pagehide', flushPendingChanges);
     window.addEventListener('beforeunload', (e) => {
@@ -1470,11 +1472,43 @@ function importFile(event) {
     closeAllMenus();
 }
 
+// Promemoria di backup: una scritta nella barra in basso, mai una finestra.
+// Si conserva solo la data della prima modifica non ancora in un backup.
+const BACKUP_DUE = 'minipad_backup_due';
+const BACKUP_DAYS = 7;
+
+function noteBackupNeeded() {
+    try {
+        if (!localStorage.getItem(BACKUP_DUE)) localStorage.setItem(BACKUP_DUE, String(Date.now()));
+    } catch (e) { }
+}
+
+/** Si controlla all'apertura e quando si torna sulla pagina, non mentre si scrive. */
+function renderBackupReminder() {
+    const el = document.getElementById('backup-reminder');
+    if (!el) return;
+    let since = 0;
+    try { since = Number(localStorage.getItem(BACKUP_DUE)); } catch (e) { }
+    el.hidden = !since || Date.now() - since < BACKUP_DAYS * 86400000;
+    document.getElementById('backup-now').textContent = getStr('backup_now');
+    document.getElementById('backup-now').title = getStr('backup_now_hint');
+    document.getElementById('backup-later').title = getStr('backup_later');
+}
+
+function postponeBackup() {
+    try { localStorage.setItem(BACKUP_DUE, String(Date.now())); } catch (e) { }
+    document.getElementById('backup-reminder').hidden = true;
+}
+
 function exportBackup() {
     syncOpenNote();
-    const dataStr = JSON.stringify({ app: 'minipad', tabs, groups }, null, 2);
+    const dataStr = JSON.stringify({ app: 'minipad', tabs, groups, trash }, null, 2);
     const dateStr = new Date().toISOString().split('T')[0];
     downloadFile(`minipad_backup_${dateStr}.json`, dataStr, "application/json");
+    if (!_archiveUnreadable) { // altrimenti nel file mancano le note non lette
+        try { localStorage.removeItem(BACKUP_DUE); } catch (e) { }
+        renderBackupReminder();
+    }
     closeAllMenus();
 }
 
@@ -1508,6 +1542,13 @@ async function importBackup(e) {
                 importedGroups.forEach(g => {
                     if (!groups.some(local => local.id === g.id)) groups.push(g);
                 });
+                // Il cestino si riempie solo nei posti liberi: le note già lì non escono
+                const importedTrash = ((data && data.trash) || [])
+                    .filter(t => t && t.id && t.noteId && Number(t.deletedAt) && typeof t.content === 'string')
+                    .filter(t => !trash.some(local => local.id === t.id))
+                    .sort((a, b) => b.deletedAt - a.deletedAt);
+                trash.push(...importedTrash.slice(0, Math.max(0, TRASH_LIMIT - trash.length)));
+                trimTrash();
                 releaseOrphanTabs();
                 const saved = await saveToStorage();
                 renderSidebar();
