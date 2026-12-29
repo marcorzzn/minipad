@@ -2,6 +2,16 @@
 
 Tutte le modifiche significative a questo progetto sono documentate in questo file.
 
+## [v1.6.1.3] - 2026-12-29
+
+### Formule e diagrammi
+
+- **Copiare le formule**: nel testo copiato dall'anteprima, o da una pagina HTML esportata, le formule diventano LaTeX (`$x^2$`).
+- **Lettori di schermo**: le formule dell'anteprima contengono anche la versione MathML. Il filtro di sicurezza delle note non cambia.
+- **Corretti**:
+  - In stampa i diagrammi Mermaid usavano regole di sicurezza meno strette che nel resto di minipad.
+  - In stampa e nel PDF i diagrammi piccoli venivano ingranditi a tutta pagina.
+
 ## [v1.6.1.2] - 2026-12-29
 
 ### Editor, indice e titoli
