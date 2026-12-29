@@ -403,6 +403,7 @@ const EN_TEXT = {
     'Torta': 'Pie',
     'Mappa mentale': 'Mindmap',
     'Dall\'alto in basso': 'Top to bottom',
+    'Immagine': 'Image',
     'Da sinistra a destra': 'Left to right',
     'Con sottoprocessi': 'With subprocesses',
     'Base': 'Basic',

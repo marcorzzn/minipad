@@ -19,6 +19,7 @@ window.MiniPadExport = (function () {
     '%': '\\%',
     '$': '\\$',
     '#': '\\#',
+    '_': '\\_',
     '{': '\\{',
     '}': '\\}',
     '~': '\\textasciitilde{}',
@@ -83,17 +84,41 @@ window.MiniPadExport = (function () {
   /* ============================================================
      Estrazione protetta (condivisa da TeX e TXT)
      ============================================================ */
+  // Gli indirizzi possono contenere parentesi, come .../wiki/Limite_(matematica)
+  const IMAGE_RX = /!\[([^\]\n]*)\]\(\s*<?([^\s()<>]*(?:\([^\s()]*\)[^\s()<>]*)*)>?(?:\s+"[^"\n]*")?\s*\)/g;
+  const LINK_RX = /\[((?:\{\]\}|[^\]\n])+)\]\(([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)/g;
+
+  /** Un'immagine diventa la sua descrizione, più l'indirizzo se è sul web (mai i dati della foto). */
+  function imageInfo(alt, url) {
+    const word = typeof tr === 'function' ? tr('Immagine') : 'Immagine';
+    const name = alt.replace(/\\([!-/:-@[-`{-~])/g, '$1').trim();
+    return { label: `[${word}${name ? ': ' + name : ''}]`, url: /^https?:/i.test(url) ? url : '' };
+  }
+
+  /** Mette da parte le formule $$...$$ su una riga propria, dentro la stessa voce di lista o citazione. */
+  function extractBlockMath(md, store) {
+    return md.replace(/\$\$([\s\S]*?)\$\$/g, (whole, m, pos, all) => {
+      const before = all.slice(all.lastIndexOf('\n', pos - 1) + 1, pos);
+      const quoted = /^[ \t]*>/.test(before);
+      const lead = quoted ? '> ' : ' '.repeat(before.match(/^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)*/)[0].length);
+      const tex = quoted ? m.replace(/^[ \t]*>[ \t]?/gm, '') : m;
+      const lineEnds = /^[ \t]*(?:\n|$)/.test(all.slice(pos + whole.length, pos + whole.length + 80));
+      return `\n\n${lead}${store(tex.trim())}\n\n${lineEnds ? '' : lead}`;
+    });
+  }
+
   function extractProtected(md, rid) {
     const codeBlocks = [];
     const maths = [];
     const currencies = [];
+    const images = [];
 
     md = normalizeForExport(md);
 
     // 1. Fenced code PRIMA di tutto (``` e ~~~, fence annidati, blocchi indentati)
-    md = replaceFenced(md, ({ lang, code }) => {
+    md = replaceFenced(md, ({ lang, code, raw }) => {
       codeBlocks.push({ lang, code, inline: false });
-      return `\n\nMP-${rid}-CODE-${codeBlocks.length - 1}-\n\n`;
+      return `\n\n${raw.match(/^[ \t]*/)[0]}MP-${rid}-CODE-${codeBlocks.length - 1}-\n\n`;
     });
 
     // 2. Inline code con fence multipli (PRIMA dei singoli)
@@ -111,20 +136,20 @@ window.MiniPadExport = (function () {
       return `MP-${rid}-ICODE-${codeBlocks.length - 1}-`;
     });
 
-    // 4. Valute esplicite \$N e $N (DOPO i code, PRIMA di math per evitare falsi positivi)
-    md = md.replace(/\\\$(\d[\d.,]*)/g, (_, amount) => {
-      currencies.push(amount);
-      return `MP-${rid}-CUR-${currencies.length - 1}-`;
+    // 4. Immagini, poi valute \$N (normalizeForExport ha già riconosciuto i prezzi scritti $N)
+    md = md.replace(IMAGE_RX, (_, alt, url) => {
+      images.push(imageInfo(alt, url));
+      return `MP-${rid}-IMG-${images.length - 1}-`;
     });
-    md = md.replace(/(?<![\\$])\$(\d[\d.,]*)(?!\w)/g, (_, amount) => {
+    md = md.replace(/\\\$(\d[\d.,]*)/g, (_, amount) => {
       currencies.push(amount);
       return `MP-${rid}-CUR-${currencies.length - 1}-`;
     });
 
     // 5. Math block $$...$$
-    md = md.replace(/\$\$([\s\S]*?)\$\$/g, (_, m) => {
-      maths.push({ block: true, tex: m.trim() });
-      return `\n\nMP-${rid}-MATH-${maths.length - 1}-\n\n`;
+    md = extractBlockMath(md, (tex) => {
+      maths.push({ block: true, tex });
+      return `MP-${rid}-MATH-${maths.length - 1}-`;
     });
 
     // 6. Math inline $...$ (escluso \$ escapato)
@@ -143,7 +168,7 @@ window.MiniPadExport = (function () {
     };
     md = md.replace(/\\([!-/:-@[-`{-~])/g, (_, ch) => MD_ESC_TO_LATEX[ch] || ch);
 
-    return { md, codeBlocks, maths, currencies, rid };
+    return { md, codeBlocks, maths, currencies, images, rid };
   }
 
   /* ============================================================
@@ -156,9 +181,17 @@ window.MiniPadExport = (function () {
     ).replace(/<\/?[a-zA-Z][^>]*>/g, '').replace(/\s+/g, ' ').trim();
   }
 
+  /** Protegge i caratteri riservati, tranne quelli già protetti. */
+  function escapeFreeText(s) {
+    return s
+      .replace(/(?<!\\)[&%_#$]/g, '\\$&')
+      .replace(/~/g, '\\textasciitilde{}')
+      .replace(/\^/g, '\\textasciicircum{}');
+  }
+
   function convertCell(c) {
     // 1. Link [text](url) -> \href{cleanUrl}{text}
-    let out = String(c || '').replace(/\[(.+?)\]\((.+?)\)/g, (_, text, url) => {
+    let out = String(c || '').replace(LINK_RX, (_, text, url) => {
       const cleanUrl = url.replace(/\s+"[^"]*"$/, '').trim();
       return `\\href{${cleanUrl}}{${text}}`;
     });
@@ -166,48 +199,77 @@ window.MiniPadExport = (function () {
     out = out.replace(/\*\*(.+?)\*\*/g, '\\textbf{$1}')
              .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1\\textit{$2}')
              .replace(/~~(.+?)~~/g, '\\sout{$1}');
-    // 3. Escape caratteri riservati fuori dai comandi LaTeX
-    out = out.replace(/(?<!\\)&/g, '\\&')
-             .replace(/(?<!\\)%/g, '\\%')
-             .replace(/~/g, '\\textasciitilde{}')
-             .replace(/\^/g, '\\textasciicircum{}')
-             .replace(/(?<!\\)#/g, '\\#');
-    return out;
+    // 3. Tag HTML via, caratteri riservati protetti
+    return escapeFreeText(out.replace(/<br\s*\/?>/gi, ' ').replace(/<\/?[a-zA-Z][^>]*>/g, ''));
   }
 
-  function convertNestedList(lines, ordered) {
-    const items = [];
-    for (const line of lines) {
-      const m = line.match(/^([ \t]*)([-*]|\d+\.)\s+(.+)$/);
-      if (!m) continue;
-      const level = Math.floor(m[1].replace(/\t/g, '  ').length / 2);
-      items.push({ level, text: m[3] });
-    }
-    if (!items.length) return '';
+  const LIST_ITEM = /^([ \t]*)([-*+]|\d{1,9}[.)])[ \t]+(.*)$/;
+  const LATEX_BLOCK = /^[ \t]*\\(?:begin|end|(?:sub)*section|(?:sub)?paragraph|bigskip|clearpage)\b/;
 
-    const env = ordered ? 'enumerate' : 'itemize';
-    let result = '';
-    let currentLevel = -1;
-    const stack = [];
+  /** Liste Markdown → itemize/enumerate, riga per riga: annidate, miste, con caselle e più paragrafi. */
+  function convertLists(text) {
+    const out = [];
+    const stack = []; // liste aperte: { indent, env }
+    let blank = false; // riga vuota in sospeso
+    let prev = '';
+    const width = (ws) => ws.replace(/\t/g, '    ').length;
+    const top = () => stack[stack.length - 1];
+    const close = () => out.push(`\\end{${stack.pop().env}}`);
+    const closeAll = () => { while (stack.length) close(); };
+    const depth = (env) => stack.filter((l) => l.env === env).length;
 
-    for (const item of items) {
-      while (currentLevel < item.level) {
-        currentLevel += 1;
-        stack.push(env);
-        result += `\\begin{${env}}\n`;
+    const open = (indent, env, number) => {
+      out.push(`\\begin{${env}}`);
+      stack.push({ indent, env });
+      if (env === 'enumerate' && number !== 1) {
+        out.push(`\\setcounter{enum${['i', 'ii', 'iii', 'iv'][depth(env) - 1]}}{${number - 1}}`);
       }
-      while (currentLevel > item.level) {
-        currentLevel -= 1;
-        const closed = stack.pop();
-        result += `\\end{${closed}}\n`;
+    };
+
+    for (const line of text.split('\n')) {
+      if (!line.trim()) {
+        if (stack.length) blank = true; else out.push(line);
+        prev = '';
+        continue;
       }
-      result += `\\item ${item.text}\n`;
+      const item = line.match(LIST_ITEM);
+      const number = item && /^\d/.test(item[2]) ? parseInt(item[2], 10) : null;
+      // "Nel\n1998. ..." è una frase: a metà paragrafo una lista numerata comincia solo da 1
+      const isItem = item && (stack.length || number === null || number === 1 || !prev || LATEX_BLOCK.test(prev));
+      const indent = width(line.match(/^[ \t]*/)[0]);
+
+      if (isItem) {
+        const env = number === null ? 'itemize' : 'enumerate';
+        while (stack.length > 1 && indent < top().indent && indent < stack[stack.length - 2].indent + 2) close();
+        if (!stack.length) {
+          open(indent, env, number);
+        } else if (indent >= top().indent + 2) {
+          if (depth(env) < 4) open(indent, env, number); // LaTeX accetta al massimo 4 livelli per tipo
+        } else if (top().env !== env) {
+          const at = top().indent;
+          close();
+          if (depth(env) < 4) open(at, env, number);
+        }
+        const task = item[3].match(/^\[([ xX])\][ \t]+(.*)$/);
+        out.push(task
+          ? `\\item[${task[1] === ' ' ? '\\(\\square\\)' : '\\(\\boxtimes\\)'}] ${task[2]}`
+          : `\\item ${item[3]}`);
+      } else if (stack.length && !LATEX_BLOCK.test(line) && (!blank || indent >= stack[0].indent + 2)) {
+        if (blank) {
+          while (stack.length > 1 && indent < top().indent + 2) close();
+          out.push('');
+        }
+        out.push(line.trim());
+      } else {
+        closeAll();
+        if (blank) out.push('');
+        out.push(line);
+      }
+      blank = false;
+      prev = line;
     }
-    while (stack.length > 0) {
-      const closed = stack.pop();
-      result += `\\end{${closed}}\n`;
-    }
-    return '\n' + result + '\n';
+    closeAll();
+    return out.join('\n');
   }
 
   function convertBlockquote(block) {
@@ -224,7 +286,7 @@ window.MiniPadExport = (function () {
      ============================================================ */
   function markdownToLatex(md) {
     const rid = generateRenderId();
-    const { md: prot, codeBlocks, maths, currencies } = extractProtected(md, rid);
+    const { md: prot, codeBlocks, maths, currencies, images } = extractProtected(md, rid);
     const tables = [];
 
     // Salto pagina manuale (incluso \pagebreak, <!-- pagebreak -->, ---pagebreak---)
@@ -250,7 +312,7 @@ window.MiniPadExport = (function () {
       let tex = `\n\\begin{center}\n\\begin{tabular}{${spec}}\n\\hline\n`;
       tex += header.map(convertCell).join(' & ') + ' \\\\\n\\hline\n';
       for (const row of bodyRows) {
-        tex += row.map(convertCell).join(' & ') + ' \\\\\n';
+        tex += header.map((_, i) => convertCell(row[i])).join(' & ') + ' \\\\\n';
       }
       tex += '\\hline\n\\end{tabular}\n\\end{center}\n';
       tables.push(tex);
@@ -272,36 +334,7 @@ window.MiniPadExport = (function () {
       return convertBlockquote(match.trim());
     });
 
-    // Task list interattive (raggruppa anche elementi con righe vuote intermedie)
-    body = body.replace(
-      /(?:^|\n)((?:[ \t]*[-*] \[[ xX]\] .+(?:\r?\n(?:[ \t]*\r?\n)?[ \t]*[-*] \[[ xX]\] .+)*))/g,
-      (block) => {
-        const items = block.trim().split('\n')
-          .filter((l) => l.trim())
-          .map((l) => {
-            const m = l.match(/^[ \t]*[-*] \[([ xX])\] (.+)$/);
-            if (!m) return null;
-            const checked = m[1].toLowerCase() === 'x';
-            const marker = checked ? '$\\boxtimes$' : '$\\square$';
-            return `\\item[${marker}] ${m[2]}`;
-          })
-          .filter(Boolean)
-          .join('\n');
-        return `\n\\begin{itemize}\n${items}\n\\end{itemize}\n`;
-      }
-    );
-
-    // Liste non ordinate con supporto annidamento (raggruppa liste dense e loose)
-    body = body.replace(
-      /(?:^|\n)((?:[ \t]*[-*] .+(?:\r?\n(?:[ \t]*\r?\n)?[ \t]*[-*] .+)*))/g,
-      (block) => convertNestedList(block.trim().split('\n').filter((l) => l.trim()), false)
-    );
-
-    // Liste ordinate con supporto annidamento (raggruppa liste dense e loose)
-    body = body.replace(
-      /(?:^|\n)((?:[ \t]*\d+\. .+(?:\r?\n(?:[ \t]*\r?\n)?[ \t]*\d+\. .+)*))/g,
-      (block) => convertNestedList(block.trim().split('\n').filter((l) => l.trim()), true)
-    );
+    body = convertLists(body);
 
     // Formattazione inline HTML supportata
     body = body
@@ -317,24 +350,19 @@ window.MiniPadExport = (function () {
       .replace(/~~(.+?)~~/g, '\\sout{$1}')
       .replace(/\*\*(.+?)\*\*/g, '\\textbf{$1}')
       .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1\\textit{$2}')
-      .replace(/\[(.+?)\]\((.+?)\)/g, (_, text, url) => {
+      .replace(LINK_RX, (_, text, url) => {
         const cleanUrl = url.replace(/\s+"[^"]*"$/, '').trim();
         return `\\href{${cleanUrl}}{${text}}`;
-      });
+      })
+      .replace(/^(\\item )\[/gm, '$1{[}'); // "[" subito dopo \item sarebbe un'etichetta
 
     // Escape del testo libero (SOLO fuori da placeholder, preservando i comandi LaTeX)
-    const placeholderRe = new RegExp(`MP-${rid}-(CODE|ICODE|MATH|CUR|TAB)-(\\d+)-`, 'g');
+    const placeholderRe = new RegExp(`MP-${rid}-(CODE|ICODE|MATH|CUR|TAB|IMG)-(\\d+)-`, 'g');
     const parts = body.split(placeholderRe);
     let escaped = '';
     for (let i = 0; i < parts.length; i++) {
       if (i % 3 === 0) {
-        escaped += parts[i]
-          .replace(/&/g, '\\&')
-          .replace(/%/g, '\\%')
-          .replace(/_/g, '\\_')
-          .replace(/~/g, '\\textasciitilde{}')
-          .replace(/\^/g, '\\textasciicircum{}')
-          .replace(/(?<!\\)#/g, '\\#');
+        escaped += escapeFreeText(parts[i]);
       } else {
         escaped += `MP-${rid}-${parts[i]}-${parts[i + 1]}-`;
         i += 1;
@@ -345,6 +373,16 @@ window.MiniPadExport = (function () {
     escaped = escaped.replace(
       new RegExp(`MP-${rid}-TAB-(\\d+)-`, 'g'),
       (_, i) => tables[+i]
+    );
+
+    // Re-inject immagini
+    escaped = escaped.replace(
+      new RegExp(`MP-${rid}-IMG-(\\d+)-`, 'g'),
+      (_, i) => {
+        const { label, url } = images[+i];
+        const text = escapeLatexText(label).replace('[', '{[}').replace(/\]$/, '{]}');
+        return url ? `\\href{${url.replace(/(?<!\\)[&%_#$]/g, '\\$&')}}{${text}}` : text;
+      }
     );
 
     // Re-inject valute
@@ -485,7 +523,7 @@ ${body}
     const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F1E6}-\u{1F1FF}\u{200D}]/gu;
     return String(tex || '').split(/(\\begin\{verbatim\}[\s\S]*?\\end\{verbatim\})/).map((part, i) => {
       if (i % 2 === 1) return part.replace(EMOJI, '');
-      return part.replace(EMOJI, '').replace(/<\/?[a-zA-Z][^>\n]*>/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\n{4,}/g, '\n\n\n');
+      return part.replace(EMOJI, '').replace(/[ \t]{2,}/g, ' ').replace(/\n{4,}/g, '\n\n\n');
     }).join('');
   }
 
@@ -528,13 +566,6 @@ ${body}
 
     const codeBlocks = [];
     const maths = [];
-    const currencies = [];
-
-    // Salto pagina -> separatore
-    text = text
-      .replace(/^[ \t]*(?:\\pagebreak|<!--\s*pagebreak\s*-->|---pagebreak---|===pagebreak===)[ \t]*$/gim, '\n\n--------------------\n\n')
-      .replace(/<div\s+class=["']page-break["']\s*><\/div>/gi, '\n\n--------------------\n\n');
-
     // Code PRIMA di tutto
     text = replaceFenced(text, ({ code }) => {
       codeBlocks.push({ code, inline: false });
@@ -544,7 +575,7 @@ ${body}
       if (code.length >= 2 && code.startsWith(' ') && code.endsWith(' ') && code.trim()) {
         code = code.slice(1, -1);
       }
-      codeBlocks.push({ code: code.replace(/`/g, ''), inline: true });
+      codeBlocks.push({ code, inline: true });
       return `MP-${rid}-ICODE-${codeBlocks.length - 1}-`;
     });
     text = text.replace(/`([^`\n]+)`/g, (_, code) => {
@@ -552,25 +583,29 @@ ${body}
       return `MP-${rid}-ICODE-${codeBlocks.length - 1}-`;
     });
 
-    // Valute
-    text = text.replace(/\\\$(\d[\d.,]*)/g, (_, amt) => {
-      currencies.push(amt);
-      return `MP-${rid}-CUR-${currencies.length - 1}-`;
-    });
-    text = text.replace(/(?<![\\$])\$(\d[\d.,]*)(?!\w)/g, (_, amt) => {
-      currencies.push(amt);
-      return `MP-${rid}-CUR-${currencies.length - 1}-`;
+    // Salto pagina -> separatore (dopo il codice, che resta com'è)
+    text = text
+      .replace(/^[ \t]*(?:\\pagebreak|<!--\s*pagebreak\s*-->|---pagebreak---|===pagebreak===)[ \t]*$/gim, '\n\n--------------------\n\n')
+      .replace(/<div\s+class=["']page-break["']\s*><\/div>/gi, '\n\n--------------------\n\n');
+
+    // Immagini -> descrizione (e indirizzo, se è sul web)
+    text = text.replace(IMAGE_RX, (_, alt, url) => {
+      const img = imageInfo(alt, url);
+      return img.url ? `${img.label} (${img.url})` : img.label;
     });
 
     // Math (block preserva $$, inline preserva $)
-    text = text.replace(/\$\$([\s\S]*?)\$\$/g, (_, m) => {
-      maths.push({ block: true, tex: m.trim() });
-      return `\n\n$$${m.trim()}$$\n\n`;
+    text = extractBlockMath(text, (tex) => {
+      maths.push({ block: true, tex });
+      return `MP-${rid}-MATH-${maths.length - 1}-`;
     });
     text = text.replace(/(?<![\\$])\$(?!\$)([^$\n]+?)\$(?!\$)/g, (_, m) => {
       maths.push({ block: false, tex: m.trim() });
       return `MP-${rid}-MATH-${maths.length - 1}-`;
     });
+
+    // Caratteri con la barra davanti (\$ \* \_): da parte in area privata, per non scambiarli per Markdown
+    text = text.replace(/\\([!-/:-@[-`{-~])/g, (_, ch) => String.fromCharCode(0xE100 + ch.charCodeAt(0)));
 
     // Markdown → plain
     text = text
@@ -579,21 +614,19 @@ ${body}
       .replace(/\*\*(.+?)\*\*/g, '$1')
       .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1$2')
       .replace(/~~(.+?)~~/g, '$1')
-      .replace(/\[(.+?)\]\((.+?)\)/g, (_, t, u) => {
+      .replace(LINK_RX, (_, t, u) => {
         const clean = u.replace(/\s+"[^"]*"$/, '').trim();
         return `${t} (${clean})`;
       })
-      .replace(/^[ \t]*[-*]\s+/gm, '• ')
+      .replace(/^([ \t]*)[-*+][ \t]+/gm, '$1• ')
       .replace(/<\/?[a-zA-Z][^>]*>/g, ''); // strip tag HTML rimanenti
 
-    // Restore valute, math inline, codice
-    text = text.replace(
-      new RegExp(`MP-${rid}-CUR-(\\d+)-`, 'g'),
-      (_, i) => `$${currencies[+i]}`
-    );
+    text = text.replace(/[\uE121-\uE17E]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xE100));
+
+    // Restore formule e codice
     text = text.replace(
       new RegExp(`MP-${rid}-MATH-(\\d+)-`, 'g'),
-      (_, i) => `$${maths[+i].tex}$`
+      (_, i) => (maths[+i].block ? `$$${maths[+i].tex}$$` : `$${maths[+i].tex}$`)
     );
     text = text.replace(
       new RegExp(`MP-${rid}-CODE-(\\d+)-`, 'g'),
@@ -603,9 +636,6 @@ ${body}
       new RegExp(`MP-${rid}-ICODE-(\\d+)-`, 'g'),
       (_, i) => codeBlocks[+i].code
     );
-
-    // Un-escape \$ residui
-    text = text.replace(/\\\$/g, '$');
 
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     download(blob, `${sanitizeFilename(name)}.txt`);
