@@ -254,6 +254,7 @@ const EN_TEXT = {
     'Salva in un file .md…': 'Save to an .md file…',
     'Scollega da': 'Unlink from',
     'Salvato in': 'Saved to',
+    'Questo file non contiene testo:': 'This file contains no text:',
     'Non riesco ad aprire il file.': 'The file cannot be opened.',
     'Non riesco a scrivere il file.': 'The file cannot be written.',
     'La nota resta salvata in questo browser.': 'The note is still saved in this browser.',

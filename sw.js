@@ -1,4 +1,4 @@
-const VERSION = '1.6.1.8'; // la stessa di ?v= in index.html: pagina e codice cambiano insieme
+const VERSION = '1.6.1.9'; // la stessa di ?v= in index.html: pagina e codice cambiano insieme
 const CACHE_NAME = 'minipad-v' + VERSION;
 const urlsToCache = [
   './',
@@ -126,8 +126,25 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+/** "Condividi" su Android: i file si mettono da parte e li apre la pagina (js/local-files.js). */
+async function receiveShared(req) {
+  try {
+    const files = (await req.formData()).getAll('files').filter((f) => typeof f !== 'string');
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.all(files.map((file, i) => cache.put(`./shared-file/${Date.now()}-${i}`,
+      new Response(file, { headers: { 'X-Name': encodeURIComponent(file.name) } }))));
+  } catch (err) {
+    console.error('[SW] Condivisione non riuscita', err);
+  }
+  return Response.redirect('./index.html', 303);
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  if (req.method === 'POST' && new URL(req.url).pathname.endsWith('/share')) {
+    event.respondWith(receiveShared(req));
+    return;
+  }
   if (req.method !== 'GET') return;
 
   // 1. Pagine HTML / Navigazione: Network-First con Cache fallback

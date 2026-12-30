@@ -2,6 +2,16 @@
 
 Tutte le modifiche significative a questo progetto sono documentate in questo file.
 
+## [v1.6.1.9] - 2026-12-30
+
+Su Chrome ed Edge, anche su Android, una nota si può collegare a un file `.md`: il pulsante Salva o Ctrl+S scrivono nel file, il salvataggio automatico no. Su Android la scelta del file non ha filtri di tipo, perché Android spesso assegna ai `.md` un tipo generico.
+
+Con minipad installata i file `.md` si ricevono anche da fuori. Su computer "Apri con" apre il file collegato alla sua nota, così le modifiche tornano nel file. Su Android "Condividi" manda il file a minipad, che ne crea una copia come nuova nota, senza collegamento al file originale. Un file che non contiene testo viene rifiutato con un avviso.
+
+*English.* On Chrome and Edge, including Android, a note can be linked to an `.md` file: the Save button or Ctrl+S writes to the file, automatic saving does not. On Android the file chooser has no type filter, because Android often gives `.md` files a generic type.
+
+With minipad installed, `.md` files also arrive from outside. On a computer "Open with" opens the file linked to its note, so changes go back to the file. On Android "Share" sends the file to minipad, which creates a copy as a new note, not linked to the original file. A file that contains no text is refused with a warning.
+
 ## [v1.6.1.8] - 2026-12-30
 
 Su telefono e nelle finestre strette alcuni pulsanti restavano fuori dalla barra. Ora in fondo compare il pulsante "»", che apre un menu con i comandi rimasti fuori. Quando la barra entra tutta, il pulsante sparisce.

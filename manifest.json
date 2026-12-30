@@ -1,12 +1,33 @@
 {
   "name": "minipad",
   "short_name": "minipad",
-  "version": "1.6.1.8",
+  "version": "1.6.1.9",
   "description": "Editor Markdown e LaTeX gratuito online. Free online Markdown and LaTeX editor with live preview.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#000000",
+  "share_target": {
+    "action": "./share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "files",
+          "accept": ["text/*", ".md", ".markdown", ".txt", "application/octet-stream"]
+        }
+      ]
+    }
+  },
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "accept": {
+        "text/markdown": [".md", ".markdown"]
+      }
+    }
+  ],
   "icons": [
     {
       "src": "./favicon-48x48.png",

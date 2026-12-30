@@ -113,7 +113,7 @@ async function init() {
         }
     }
     initStorageEvents();
-    MiniPadFiles.init();
+    const filesReady = MiniPadFiles.init();
 
     // Initialize EasyMDE
     const firstTab = tabs[0];
@@ -134,6 +134,7 @@ async function init() {
         } catch(e) {}
         switchNote(lastActive);
     }
+    filesReady.then(() => MiniPadFiles.receive());
 
     // Initial refresh to ensure CodeMirror calculates correct dimensions
     if (easyMDE) {

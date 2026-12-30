@@ -1,12 +1,15 @@
 /**
- * minipad — File .md del computer
- * Dove il browser lo permette (Chrome ed Edge su computer) una nota si può collegare a un file:
- * Ctrl+S, oltre a salvare nel browser, riscrive quel file. Altrove le voci di menù non compaiono.
- * Il file si scrive solo su richiesta, mai con il salvataggio automatico.
+ * minipad — File .md del computer o del telefono
+ * Dove il browser lo permette (Chrome ed Edge, anche su Android) una nota si può collegare a un file:
+ * Ctrl+S o il pulsante Salva, oltre a salvare nel browser, riscrivono quel file. Altrove le voci di menù
+ * non compaiono. Il file si scrive solo su richiesta, mai con il salvataggio automatico.
+ * Con minipad installato i file arrivano anche da fuori: doppio clic su computer, "Condividi" su Android.
  */
 window.MiniPadFiles = (function () {
   const KEY = 'minipad_file_';
   const TYPES = [{ description: 'Markdown', accept: { 'text/markdown': ['.md', '.markdown'], 'text/plain': ['.txt'] } }];
+  // Android indica spesso i .md con un tipo generico: con un filtro non si potrebbero scegliere
+  const options = (more) => (/Android/i.test(navigator.userAgent) ? { ...more } : { types: TYPES, ...more });
   const _links = new Map(); // id della nota -> { handle, name, modified, crlf, bom }
   let _writing = Promise.resolve();
 
@@ -57,11 +60,15 @@ window.MiniPadFiles = (function () {
   async function open() {
     let handle;
     try {
-      [handle] = await window.showOpenFilePicker({ types: TYPES });
+      [handle] = await window.showOpenFilePicker(options());
     } catch (err) {
       if (!cancelled(err)) alert(tr('Non riesco ad aprire il file.'));
       return;
     }
+    await openHandle(handle);
+  }
+
+  async function openHandle(handle) {
     let file, content;
     try {
       file = await handle.getFile();
@@ -86,20 +93,64 @@ window.MiniPadFiles = (function () {
       }
       await unlink(id);
     }
-    await createNote(file.name.replace(/\.[^.]+$/, ''), content.text);
+    await remember(await noteFrom(file.name, content.text), link);
+  }
+
+  /** Una nota nuova che porta il nome del file. */
+  async function noteFrom(fileName, text) {
+    const name = fileName.replace(/\.[^.]+$/, '');
+    await createNote(name, text);
     const tab = tabs.find(t => t.id === activeTabId);
-    tab.isTitleManual = true; // la nota porta il nome del file
-    tab.name = file.name.replace(/\.[^.]+$/, '');
+    tab.isTitleManual = true;
+    tab.name = name;
     saveToStorage();
     renderSidebar();
-    await remember(tab.id, link);
+    return tab.id;
+  }
+
+  /** File arrivati da fuori, a editor pronto. */
+  async function receive() {
+    if (window.launchQueue) {
+      window.launchQueue.setConsumer(async ({ files }) => {
+        for (const handle of files || []) if (handle.kind === 'file') await openHandle(handle);
+      });
+    }
+    if (!window.caches) return;
+    try {
+      // Da "Condividi" arriva una copia, messa da parte da sw.js: diventa una nota senza collegamento
+      // Solo le cache di minipad: sullo stesso indirizzo possono vivere altri programmi
+      for (const cacheName of (await caches.keys()).filter((name) => name.startsWith('minipad-v'))) {
+        const cache = await caches.open(cacheName);
+        for (const req of await cache.keys()) {
+          if (!req.url.includes('/shared-file/')) continue;
+          const res = await cache.match(req);
+          if (!res || !(await cache.delete(req))) continue; // già presa da un'altra finestra
+          const name = decodeURIComponent(res.headers.get('X-Name') || '') || tr('documento');
+          const text = decodeCopy(await res.arrayBuffer());
+          if (text === null) alert(`${tr('Questo file non contiene testo:')} ${name}`);
+          else await noteFrom(name, text);
+        }
+      }
+    } catch (err) {
+      console.error('[File] condivisione', err);
+    }
+  }
+
+  /** Per una copia va bene anche un testo non UTF-8: il file originale non si tocca. */
+  function decodeCopy(buffer) {
+    if (new Uint8Array(buffer).includes(0)) return null; // immagini, archivi, programmi
+    try {
+      return decode(buffer).text;
+    } catch (err) {
+      return new TextDecoder('windows-1252').decode(buffer).replace(/\r\n?/g, '\n');
+    }
   }
 
   async function saveAs() {
     const id = activeTabId;
     let handle;
     try {
-      handle = await window.showSaveFilePicker({ types: TYPES, suggestedName: MiniPadExport.sanitizeFilename(getCurrentTabName()) + '.md' });
+      handle = await window.showSaveFilePicker(options({ suggestedName: MiniPadExport.sanitizeFilename(getCurrentTabName()) + '.md' }));
     } catch (err) {
       if (!cancelled(err)) alert(tr('Non riesco a scrivere il file.'));
       return;
@@ -163,5 +214,5 @@ window.MiniPadFiles = (function () {
     if (link) item.textContent = `${tr('Scollega da')} ${link.name}`;
   }
 
-  return { supported, init, open, saveAs, save, unlink, renderMenu, linkOf, decode, encode };
+  return { supported, init, receive, open, saveAs, save, unlink, renderMenu, linkOf, decode, encode };
 })();

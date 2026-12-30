@@ -2,7 +2,7 @@
 
 # minipad
 
-[![Release](https://img.shields.io/badge/Release-v1.6.1.8-blue.svg?style=flat-square)](https://github.com/marcorzzn/minipad/releases/tag/v1.6.1.8)
+[![Release](https://img.shields.io/badge/Release-v1.6.1.9-blue.svg?style=flat-square)](https://github.com/marcorzzn/minipad/releases/tag/v1.6.1.9)
 
 [Italiano](#italiano) | [English](#english) | [Versioni / Versions](#versioni--versions)
 
@@ -20,7 +20,7 @@ Il testo incollato da ChatGPT, Claude, Gemini, DeepSeek o Wikipedia diventa Mark
 
 Le note si dividono in gruppi; con un clic destro si possono fissare in alto o duplicare. La ricerca passa da un risultato all'altro con Invio e Maiusc+Invio. La mappa disegna i titoli di una nota: un clic su un punto porta lì, e il disegno si può scaricare in SVG o inserire nella nota.
 
-Su Chrome ed Edge per computer una nota si può collegare a un file `.md`: Ctrl+S lo riscrive, il salvataggio automatico no.
+Su Chrome ed Edge, anche su Android, una nota si può collegare a un file `.md`: Ctrl+S o il pulsante Salva lo riscrivono, il salvataggio automatico no. Con minipad installato, su computer un `.md` si apre anche dal sistema con "Apri con"; su Android si manda a minipad con "Condividi", che ne crea una copia.
 
 Il salvataggio è automatico, anche senza rete. Il cestino conserva le ultime 20 note eliminate e ogni nota ha fino a 30 versioni precedenti. Se la stessa nota viene modificata in due finestre, restano entrambe le versioni.
 
@@ -65,7 +65,7 @@ Text pasted from ChatGPT, Claude, Gemini, DeepSeek or Wikipedia becomes Markdown
 
 Notes can be sorted into groups; a right-click pins them to the top or duplicates them. Search moves between results with Enter and Shift+Enter. The map draws the headings of a note: click an item to go to it, download the drawing as SVG or insert it into the note.
 
-On Chrome and Edge for desktop, a note can be linked to an `.md` file: Ctrl+S rewrites it, automatic saving does not.
+On Chrome and Edge, including Android, a note can be linked to an `.md` file: Ctrl+S or the Save button rewrites it, automatic saving does not. With minipad installed, on a computer an `.md` file also opens from the system with "Open with"; on Android you can send it to minipad with "Share", which creates a copy.
 
 Saving is automatic, even without a connection. The trash keeps the last 20 deleted notes, and each note has up to 30 previous versions. If the same note is edited in two windows, both versions are kept.
 
@@ -98,7 +98,7 @@ Changes in each version are listed in the [CHANGELOG](CHANGELOG.md). The code is
 
 ## Versioni / Versions
 
-minipad 1.6.1.8
+minipad 1.6.1.9
 
 | Libreria / Library | Versione / Version | Uso / Used for | Licenza / Licence |
 |---|---|---|---|
