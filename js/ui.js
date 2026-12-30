@@ -319,6 +319,57 @@
             positionDropdown('file-menu', btn);
         }
 
+        /* --- COMANDI FUORI DALLA BARRA --- */
+        function renderMoreButton() {
+            const bar = document.querySelector('.mp-toolbar');
+            const more = document.getElementById('more-btn');
+            more.hidden = true;
+            more.hidden = bar.scrollWidth <= bar.clientWidth;
+        }
+
+        /** I pulsanti che non si vedono per intero, con i gruppi separati come nella barra. */
+        function hiddenCommands() {
+            const bar = document.querySelector('.mp-toolbar');
+            const more = document.getElementById('more-btn');
+            const left = bar.getBoundingClientRect().left;
+            const right = more.getBoundingClientRect().left;
+            const groups = [[]];
+            [...bar.children].forEach(el => {
+                if (el.matches('.mp-sep, .mp-toolbar-spacer')) { groups.push([]); return; }
+                if (el === more || !el.matches('.mp-btn')) return;
+                const r = el.getBoundingClientRect();
+                if (r.width && (r.right > right || r.left < left)) groups[groups.length - 1].push(el);
+            });
+            return groups.filter(g => g.length);
+        }
+
+        function toggleMoreMenu(e) {
+            e.stopPropagation();
+            const menu = document.getElementById('more-menu');
+            const isShowing = menu.classList.contains('show');
+            closeAllMenus();
+            if (isShowing) return;
+            menu.textContent = '';
+            hiddenCommands().forEach((group, i) => {
+                if (i) menu.appendChild(document.createElement('div')).className = 'dropdown-divider';
+                group.forEach(btn => {
+                    const item = document.createElement('div');
+                    item.className = 'dropdown-item mp-more-item';
+                    const icon = btn.firstElementChild.cloneNode(true);
+                    icon.removeAttribute('id');
+                    item.append(icon, btn.title);
+                    // Il clic non deve arrivare alla pagina, che chiuderebbe il menù aperto dal comando
+                    item.onclick = (ev) => { ev.stopPropagation(); closeAllMenus(); btn.click(); };
+                    menu.appendChild(item);
+                });
+            });
+            positionDropdown('more-menu', document.getElementById('more-btn'));
+        }
+
+        window.addEventListener('DOMContentLoaded', renderMoreButton);
+        window.addEventListener('load', renderMoreButton); // con caratteri e stili definitivi
+        window.addEventListener('resize', renderMoreButton);
+
         function toggleFormulaMenu(e) {
             // Disabled: formula menu has been replaced by the Math Toolbar.
             console.log("toggleFormulaMenu disabled in latest version.");
@@ -413,7 +464,7 @@
             insertTable(r, c);
         }
 
-        const ALL_MENUS = ['file-menu', 'table-menu', 'list-menu', 'headings-menu', 'diagram-dropdown-menu'];
+        const ALL_MENUS = ['more-menu', 'file-menu', 'table-menu', 'list-menu', 'headings-menu', 'diagram-dropdown-menu'];
 
         function closeAllMenus() {
             ALL_MENUS.forEach(id => {
@@ -476,6 +527,7 @@
 
         /* ─── FIND / REPLACE ─────────────────────────────────────────────── */
         let findBarVisible = false;
+        let _findTimer = null;
         function toggleFindBar() {
             const bar = document.getElementById('find-bar');
             const input = document.getElementById('find-input');
@@ -492,6 +544,7 @@
             findBarVisible = false;
             document.getElementById('find-bar').style.display = 'none';
             document.getElementById('find-count').textContent = '';
+            clearTimeout(_findTimer);
             showMatches(null);
             if (easyMDE) easyMDE.codemirror.focus(); // il risultato trovato resta selezionato
         }
@@ -586,6 +639,24 @@
             countEl.textContent = `${at + 1} / ${spots.length}`;
         }
         function highlightFind() { gotoFind(0); }
+
+        /** Mentre si modifica la nota: aggiorna il conteggio senza spostare il cursore. */
+        function refreshFindCount() {
+            clearTimeout(_findTimer);
+            if (!findBarVisible) return;
+            _findTimer = setTimeout(() => {
+                const query = document.getElementById('find-input').value;
+                if (!findBarVisible || !query) return;
+                const cm = easyMDE.codemirror;
+                const spots = findSpots(query);
+                const from = cm.indexFromPos(cm.getCursor('from'));
+                const to = cm.indexFromPos(cm.getCursor('to'));
+                const at = spots.findIndex(s => s[0] === from && s[1] === to);
+                document.getElementById('find-count').textContent = !spots.length ? tr('Nessun risultato')
+                    : at >= 0 ? `${at + 1} / ${spots.length}`
+                    : `${spots.length} ${spots.length === 1 ? tr('risultato') : tr('risultati')}`;
+            }, 400);
+        }
         /** Sostituisce il risultato selezionato e passa al successivo; se non ce n'è uno, lo cerca. */
         function replaceOne() {
             const query = document.getElementById('find-input').value;
@@ -611,6 +682,7 @@
             const newContent = restore(currentContent.replace(re, () => replace));
             setEditorContent(newContent);
             handleInput(newContent);
+            clearTimeout(_findTimer); // resta scritto quante sostituzioni sono state fatte
             document.getElementById('find-count').textContent =
                 `${matches} ${matches === 1 ? tr('sostituzione effettuata') : tr('sostituzioni effettuate')}`;
         }

@@ -185,3 +185,75 @@ test('barra touch: la riga diventa una casella ovunque sia il cursore', async ()
     assert.equal(value(app), after);
   }
 });
+
+test('il conteggio della ricerca segue le modifiche senza spostare il cursore', async () => {
+  const app = withFind(await appWith('uno due uno'));
+  app.window.document.getElementById('find-input').value = 'uno';
+  app.run('toggleFindBar(), 1');
+  assert.equal(count(app), '1 / 2');
+  app.cm.type(' uno');
+  await new Promise(r => setTimeout(r, 600));
+  assert.equal(count(app), '1 / 3');
+  app.cm.setSelection(app.cm.posFromIndex(5), app.cm.posFromIndex(5));
+  app.cm.type(' uno');
+  await new Promise(r => setTimeout(r, 600));
+  assert.deepEqual([count(app), app.cm.at()], ['4 risultati', 5]);
+  replaceAll(app, 'uno', 'tre');
+  await new Promise(r => setTimeout(r, 600));
+  assert.equal(count(app), '4 sostituzioni effettuate'); // non viene sovrascritto
+  app.run('closeFindBar(), 1');
+  app.cm.type('x');
+  await new Promise(r => setTimeout(r, 600));
+  assert.equal(count(app), '');
+});
+
+test('i comandi che non entrano nella barra sono nel menù, e funzionano', async () => {
+  const app = await appWith('riga');
+  const doc = app.window.document;
+  const bar = doc.querySelector('.mp-toolbar');
+  const more = doc.getElementById('more-btn');
+  let content = 300;
+  Object.defineProperty(bar, 'clientWidth', { value: 300 });
+  Object.defineProperty(bar, 'scrollWidth', { get: () => content });
+  app.run('renderMoreButton(), 1');
+  assert.equal(more.hidden, true);
+  content = 900;
+  app.run('renderMoreButton(), 1');
+  assert.equal(more.hidden, false);
+  const buttons = [...bar.querySelectorAll('.mp-btn')].filter(b => b !== more);
+  buttons.forEach((b, i) => { b.getBoundingClientRect = () => ({ left: i * 25, right: i * 25 + 25, width: 25 }); });
+  bar.getBoundingClientRect = () => ({ left: 0 });
+  more.getBoundingClientRect = () => ({ left: 260, bottom: 38 });
+  app.run('toggleMoreMenu({ stopPropagation() {} }), 1');
+  const items = [...doc.querySelectorAll('.mp-more-item')];
+  assert.equal(items.length, buttons.length - 10); // i primi dieci si vedono
+  assert.ok(items.every(i => i.textContent.trim()));
+  assert.equal(doc.querySelectorAll('#more-menu [id]').length, 0); // nessun id doppio
+  const pressed = [];
+  bar.querySelectorAll('.mp-btn').forEach(b => b.addEventListener('click', () => pressed.push(b.title)));
+  items.find(i => i.textContent === 'Elenco').click();
+  assert.equal(doc.getElementById('more-menu').classList.contains('show'), false);
+  assert.deepEqual(pressed, ['Elenco']);
+});
+
+test('un diagramma inserito non si attacca al testo vicino', async () => {
+  const code = '\n' + FENCE + 'mermaid\nmindmap\n' + FENCE + '\n';
+  const block = code.trim();
+  const cases = [
+    ['# Uno\n\ntesto', 0, `${block}\n\n# Uno\n\ntesto`],
+    ['# Uno\n\ntesto', 12, `# Uno\n\ntesto\n\n${block}\n`],
+    ['primadopo', 5, `prima\n\n${block}\n\ndopo`],
+    ['uno\n\ndue', 4, `uno\n\n${block}\n\ndue`],
+    ['', 0, `${block}\n`]
+  ];
+  for (const [text, at, expected] of cases) {
+    const app = withFind(await appWith(text));
+    const { cm } = app;
+    cm.getLine = (n) => cm.text.split('\n')[n];
+    cm.replaceSelection = (t) => cm.set(cm.text.slice(0, at) + t + cm.text.slice(at), '+input');
+    cm.setSelection(cm.posFromIndex(at), cm.posFromIndex(at));
+    app.window.__code = code;
+    app.run('insertDiagramAtCursor(__code), 1');
+    assert.equal(value(app), expected);
+  }
+});

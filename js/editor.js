@@ -22,12 +22,6 @@ function initEasyMDE(initialContent = '') {
     });
 
     window.easyMDE = easyMDE;
-    window.insertDiagramAtCursor = function(text) {
-        if (easyMDE && easyMDE.codemirror) {
-            easyMDE.codemirror.replaceSelection(text);
-            easyMDE.codemirror.focus();
-        }
-    };
 
     // CodeMirror usa Ctrl+U per annullare la selezione: qui sottolinea, come dice il pulsante
     const underline = () => insertMarkdown('<u>', '</u>');
@@ -40,6 +34,7 @@ function initEasyMDE(initialContent = '') {
         foldPhotos(cm, change);
         if (_loadingNote) return; // cambio nota: non è l'utente che scrive
         handleInput();
+        refreshFindCount();
     });
 
     // Listen for scroll to sync with preview
@@ -2094,10 +2089,19 @@ function applyList(prefix) {
     easyMDE.codemirror.focus();
 }
 
+/** Un blocco (diagramma) nel punto del cursore, staccato dal testo vicino. */
 function insertDiagramAtCursor(code) {
     if (!easyMDE) return;
-    easyMDE.codemirror.replaceSelection('\n' + code + '\n');
-    easyMDE.codemirror.focus();
+    const cm = easyMDE.codemirror;
+    const from = cm.getCursor('from');
+    const to = cm.getCursor('to');
+    const before = cm.getLine(from.line).slice(0, from.ch);
+    const after = cm.getLine(to.line).slice(to.ch);
+    // Su righe sue: attaccato al testo vicino, il blocco non si chiuderebbe
+    const start = before.trim() ? '\n\n' : (cm.getLine(from.line - 1) || '').trim() ? '\n' : '';
+    const end = after.trim() ? '\n\n' : '\n';
+    cm.replaceSelection(start + code.trim() + end);
+    cm.focus();
 }
 
 function insertFormulaBlock() {
