@@ -2,6 +2,16 @@
 
 Tutte le modifiche significative a questo progetto sono documentate in questo file.
 
+## [v1.6.1.8] - 2026-12-30
+
+Su telefono e nelle finestre strette alcuni pulsanti restavano fuori dalla barra. Ora in fondo compare il pulsante "»", che apre un menu con i comandi rimasti fuori. Quando la barra entra tutta, il pulsante sparisce.
+
+Il conteggio dei risultati della ricerca si aggiorna mentre si modifica la nota. Nel tema scuro la mappa mentale si legge meglio, al centro e nel primo ramo.
+
+*English.* On phones and in narrow windows some buttons did not fit in the toolbar. A "»" button now appears at the end and opens a menu with the commands left out. When the whole toolbar fits, the button disappears.
+
+The number of search results is updated while you edit the note. In the dark theme the mind map is easier to read, at the centre and in the first branch.
+
 ## [v1.6.1.7] - 2026-12-30
 
 Il pulsante "Mappa della nota" disegna i titoli della nota, formule comprese, in tre forme. Si può limitare il numero di livelli o aggiungere gli elenchi. Un clic su un punto porta lì nella nota; il disegno si può scaricare in SVG o inserire nella nota. La mappa mostra al massimo 120 punti.
