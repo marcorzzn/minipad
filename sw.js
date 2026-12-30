@@ -1,4 +1,4 @@
-const VERSION = '1.6.1.6'; // la stessa di ?v= in index.html: pagina e codice cambiano insieme
+const VERSION = '1.6.1.7'; // la stessa di ?v= in index.html: pagina e codice cambiano insieme
 const CACHE_NAME = 'minipad-v' + VERSION;
 const urlsToCache = [
   './',

@@ -2,6 +2,24 @@
 
 Tutte le modifiche significative a questo progetto sono documentate in questo file.
 
+## [v1.6.1.7] - 2026-12-30
+
+Il pulsante "Mappa della nota" disegna i titoli della nota, formule comprese, in tre forme. Si può limitare il numero di livelli o aggiungere gli elenchi. Un clic su un punto porta lì nella nota; il disegno si può scaricare in SVG o inserire nella nota. La mappa mostra al massimo 120 punti.
+
+Su Chrome ed Edge per computer una nota si può collegare a un file `.md` dal menu File. Ctrl+S riscrive quel file, il salvataggio automatico no. Se il file è stato modificato da un altro programma, minipad chiede prima di sostituirlo.
+
+Nella ricerca, "Sostituisci" cambia un solo risultato alla volta. Una nota fissata non ha più la × e si elimina solo dal suo menu.
+
+Sugli schermi touch ogni nota ha un pulsante che apre il menu, e dal menu File si può attivare una barra con i segni più usati. Compare solo mentre si scrive.
+
+*English.* The "Note map" button draws the headings of the note, formulas included, in three shapes. You can limit the number of levels or add the lists. Click an item to go to it in the note; the drawing can be downloaded as SVG or inserted into the note. The map shows up to 120 items.
+
+On Chrome and Edge for desktop, a note can be linked to an `.md` file from the File menu. Ctrl+S rewrites that file, automatic saving does not. If another program has changed the file, minipad asks before replacing it.
+
+In search, "Replace" changes one result at a time. A pinned note no longer has the × and can only be deleted from its menu.
+
+On touch screens each note has a button that opens its menu, and a bar with the most used symbols can be turned on from the File menu. It appears only while writing.
+
 ## [v1.6.1.6] - 2026-12-29
 
 La ricerca (Ctrl+F) evidenzia i risultati e li raggiunge uno per uno: Invio va al successivo, Maiusc+Invio al precedente, e accanto si legge la posizione, per esempio `2 / 5`. Prima li contava soltanto. Se c'è una parola selezionata, la ricerca parte da quella.

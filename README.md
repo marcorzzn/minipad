@@ -2,7 +2,7 @@
 
 # minipad
 
-[![Release](https://img.shields.io/badge/Release-v1.6.1.6-blue.svg?style=flat-square)](https://github.com/marcorzzn/minipad/releases/tag/v1.6.1.6)
+[![Release](https://img.shields.io/badge/Release-v1.6.1.7-blue.svg?style=flat-square)](https://github.com/marcorzzn/minipad/releases/tag/v1.6.1.7)
 
 [Italiano](#italiano) | [English](#english) | [Versioni / Versions](#versioni--versions)
 
@@ -98,7 +98,7 @@ Changes in each version are listed in the [CHANGELOG](CHANGELOG.md). The code is
 
 ## Versioni / Versions
 
-minipad 1.6.1.6
+minipad 1.6.1.7
 
 | Libreria / Library | Versione / Version | Uso / Used for | Licenza / Licence |
 |---|---|---|---|
