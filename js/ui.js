@@ -314,7 +314,9 @@
             if (!menu) return;
             const isShowing = menu.classList.contains('show');
             closeAllMenus();
-            if (!isShowing) positionDropdown('file-menu', btn);
+            if (isShowing) return;
+            MiniPadFiles.renderMenu();
+            positionDropdown('file-menu', btn);
         }
 
         function toggleFormulaMenu(e) {
@@ -584,6 +586,18 @@
             countEl.textContent = `${at + 1} / ${spots.length}`;
         }
         function highlightFind() { gotoFind(0); }
+        /** Sostituisce il risultato selezionato e passa al successivo; se non ce n'è uno, lo cerca. */
+        function replaceOne() {
+            const query = document.getElementById('find-input').value;
+            if (!query || !easyMDE) return;
+            const cm = easyMDE.codemirror;
+            const from = cm.indexFromPos(cm.getCursor('from'));
+            const to = cm.indexFromPos(cm.getCursor('to'));
+            if (findSpots(query).some(s => s[0] === from && s[1] === to)) {
+                cm.replaceSelection(document.getElementById('replace-input').value);
+            }
+            gotoFind(0);
+        }
         function findAndReplace() {
             const query = document.getElementById('find-input').value;
             const replace = document.getElementById('replace-input').value;

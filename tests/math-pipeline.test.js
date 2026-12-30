@@ -210,14 +210,12 @@ test('export .md/.tex usano la stessa normalizzazione dell\'anteprima', () => {
 function captureDownload(fn) {
   const blobs = [];
   const origCreate = w.URL.createObjectURL;
-  const origRevoke = w.URL.revokeObjectURL;
   const origClick = w.HTMLAnchorElement.prototype.click;
   w.URL.createObjectURL = (b) => { blobs.push(b); return 'blob:test'; };
-  w.URL.revokeObjectURL = () => {};
+  w.URL.revokeObjectURL = () => {}; // resta: export.js lo chiama dopo 1,5 secondi
   w.HTMLAnchorElement.prototype.click = function () {};
   try { fn(); } finally {
     w.URL.createObjectURL = origCreate;
-    w.URL.revokeObjectURL = origRevoke;
     w.HTMLAnchorElement.prototype.click = origClick;
   }
   return blobs[0].text();

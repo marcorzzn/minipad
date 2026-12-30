@@ -10,7 +10,7 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const APP = ['js/smart-paste.js', 'js/preview.js', 'js/data.js', 'js/editor.js', 'js/ui.js', 'js/main.js'];
+const APP = ['js/smart-paste.js', 'js/preview.js', 'js/data.js', 'js/editor.js', 'js/ui.js', 'js/note-map.js', 'js/local-files.js', 'js/main.js'];
 
 /** Archivio condiviso tra finestre: IndexedDB, localStorage e canale di avviso. */
 function createDisk(initial = {}) {

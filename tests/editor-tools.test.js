@@ -138,3 +138,50 @@ test('Cerca: successivo e precedente passano per tutti i risultati e ricomincian
   app.run('closeFindBar(), 1');
   assert.equal(app.cm.marks, 0);
 });
+
+test('Sostituisci cambia solo il risultato attuale e passa al successivo', async () => {
+  const app = withFind(await appWith('uno uno uno'));
+  app.cm.replaceSelection = (t) => {
+    const at = app.cm.at(), end = at + app.cm.getSelection().length;
+    app.cm.set(app.cm.text.slice(0, at) + t + app.cm.text.slice(end), '+input');
+    const p = app.cm.posFromIndex(at + t.length);
+    app.cm.setSelection(p, p);
+  };
+  app.window.document.getElementById('find-input').value = 'uno';
+  app.window.document.getElementById('replace-input').value = '$$uno$$';
+  app.run('gotoFind(1), 1'); // dal cursore iniziale: il primo
+  app.run('replaceOne(), 1');
+  assert.equal(value(app), '$$uno$$ uno uno');
+  assert.equal(app.cm.at(), 8); // non torna sul testo appena scritto
+  app.run('replaceOne(), 1');
+  assert.equal(value(app), '$$uno$$ $$uno$$ uno');
+});
+
+test('barra touch: spenta finché non la si chiede, e solo mentre si scrive', async () => {
+  const app = await appWith('riga');
+  const bar = app.window.document.getElementById('touch-bar');
+  let focus = false;
+  app.cm.hasFocus = () => focus;
+  app.cm.setOption = () => {};
+  assert.equal(bar.hidden, true);
+  app.run('toggleTouchBar(), 1');
+  assert.equal(bar.hidden, true);
+  focus = true;
+  app.run('placeTouchBar(), 1');
+  assert.equal(bar.hidden, false);
+  assert.equal(app.window.localStorage.getItem('minipad_touch_bar'), '1');
+  app.run('toggleTouchBar(), 1');
+  assert.equal(bar.hidden, true);
+});
+
+test('barra touch: la riga diventa una casella ovunque sia il cursore', async () => {
+  const cases = { 'comprare pane': '- [ ] comprare pane', '  - voce': '  - [ ] voce', '1. uno': '1. [ ] uno', '- [x] fatto': '- [x] fatto', '': '- [ ] ' };
+  for (const [before, after] of Object.entries(cases)) {
+    const app = await appWith(before);
+    app.cm.replaceRange = (t, a, b) => app.cm.set(before.slice(0, a.ch) + t + before.slice(b.ch), '+input');
+    app.cm.getCursor = () => ({ line: 0, ch: before.length });
+    app.cm.getLine = () => before;
+    app.run('touchTask(), 1');
+    assert.equal(value(app), after);
+  }
+});

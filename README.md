@@ -18,7 +18,9 @@ Il testo incollato da ChatGPT, Claude, Gemini, DeepSeek o Wikipedia diventa Mark
 
 ### Note e salvataggio
 
-Le note si dividono in gruppi; con un clic destro si possono fissare in alto o duplicare. La ricerca passa da un risultato all'altro con Invio e Maiusc+Invio.
+Le note si dividono in gruppi; con un clic destro si possono fissare in alto o duplicare. La ricerca passa da un risultato all'altro con Invio e Maiusc+Invio. La mappa disegna i titoli di una nota: un clic su un punto porta lì, e il disegno si può scaricare in SVG o inserire nella nota.
+
+Su Chrome ed Edge per computer una nota si può collegare a un file `.md`: Ctrl+S lo riscrive, il salvataggio automatico no.
 
 Il salvataggio è automatico, anche senza rete. Il cestino conserva le ultime 20 note eliminate e ogni nota ha fino a 30 versioni precedenti. Se la stessa nota viene modificata in due finestre, restano entrambe le versioni.
 
@@ -61,7 +63,9 @@ Text pasted from ChatGPT, Claude, Gemini, DeepSeek or Wikipedia becomes Markdown
 
 ### Notes and saving
 
-Notes can be sorted into groups; a right-click pins them to the top or duplicates them. Search moves between results with Enter and Shift+Enter.
+Notes can be sorted into groups; a right-click pins them to the top or duplicates them. Search moves between results with Enter and Shift+Enter. The map draws the headings of a note: click an item to go to it, download the drawing as SVG or insert it into the note.
+
+On Chrome and Edge for desktop, a note can be linked to an `.md` file: Ctrl+S rewrites it, automatic saving does not.
 
 Saving is automatic, even without a connection. The trash keeps the last 20 deleted notes, and each note has up to 30 previous versions. If the same note is edited in two windows, both versions are kept.
 

@@ -10,6 +10,7 @@ function toggleLanguage() {
     if (langLabel) langLabel.textContent = currentLang.toUpperCase();
     try { localStorage.setItem('minipad_lang', currentLang); } catch (e) { }
     applyLanguage();
+    document.getElementById('touch-bar-item').textContent = _touchBarOn ? tr('Nascondi la barra touch') : tr('Mostra la barra touch');
     renderSidebar(); // Redraw UI tabs
 }
 
@@ -112,11 +113,13 @@ async function init() {
         }
     }
     initStorageEvents();
+    MiniPadFiles.init();
 
     // Initialize EasyMDE
     const firstTab = tabs[0];
     initEasyMDE(firstTab ? firstTab.content : '');
 
+    initTouchBar();
     renderSidebar();
     document.getElementById('sidebar-search')?.addEventListener('input', renderSidebar);
 
@@ -181,6 +184,7 @@ async function init() {
         if (e.key === 'Escape') {
             if (document.getElementById('trash-modal-overlay')?.classList.contains('is-open')) { closeTrash(); return; }
             if (document.getElementById('versions-modal-overlay')?.classList.contains('is-open')) { closeVersions(); return; }
+            if (MiniPadMap.isOpen()) { MiniPadMap.close(); return; }
             if (findBarVisible) { closeFindBar(); return; }
             if (document.body.classList.contains('zen-mode')) {
                 document.body.classList.remove('zen-mode');

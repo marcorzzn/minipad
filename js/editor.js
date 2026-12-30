@@ -980,8 +980,20 @@ function createTabElement(tab) {
         showTabContextMenu(e, tab.id, tab.name);
     };
 
+    // Sugli schermi touch il clic destro non c'è: questo pulsante apre lo stesso menù
+    const menuBtn = document.createElement('button');
+    menuBtn.className = 'sidebar-item-menu';
+    menuBtn.type = 'button';
+    menuBtn.setAttribute('aria-label', tr('Menù della nota'));
+    menuBtn.innerHTML = '<svg class="mp-i"><use href="#i-menu"/></svg>';
+    menuBtn.onclick = (e) => {
+        e.stopPropagation(); // il clic sulla pagina chiude il menù
+        showTabContextMenu(e, tab.id, tab.name);
+    };
+
     div.appendChild(leftDiv);
-    div.appendChild(closeBtn);
+    div.appendChild(menuBtn);
+    if (!tab.pinned) div.appendChild(closeBtn); // una nota fissata si elimina solo dal menù
     
     return div;
 }
@@ -1126,7 +1138,7 @@ function handleInput() {
     clearTimeout(autoSaveTimeout);
     // Dopo una pausa di un secondo, ma mai più di tre anche se si scrive senza fermarsi
     if (!_unsavedSince) _unsavedSince = Date.now();
-    autoSaveTimeout = setTimeout(saveNow, Math.max(0, Math.min(1000, _unsavedSince + 3000 - Date.now())));
+    autoSaveTimeout = setTimeout(saveInBrowser, Math.max(0, Math.min(1000, _unsavedSince + 3000 - Date.now())));
 
     // Live preview a 60 FPS con debounce rapido (60ms)
     if (typeof MiniPadPreview !== 'undefined') {
@@ -1764,8 +1776,15 @@ function showSavedIndicator() {
     window.saveIndicatorTimeout = setTimeout(() => el.style.opacity = '0', 2000);
 }
 
-async function saveNow() { 
-    if (await saveToStorage()) showSavedIndicator(); 
+async function saveInBrowser() {
+    if (await saveToStorage()) showSavedIndicator();
+}
+
+/** Salvataggio chiesto dall'utente: riscrive anche il file .md collegato, che quello automatico non tocca. */
+async function saveNow() {
+    const file = MiniPadFiles.save(); // subito: il permesso va chiesto durante il gesto dell'utente
+    await saveInBrowser();
+    await file;
 }
 
 function clearEditor() {
@@ -2107,6 +2126,62 @@ function insertLatex(code) {
         doc.setCursor({ line: cursor.line, ch: cursorPos });
     }
     easyMDE.codemirror.focus();
+}
+
+// ===== Barra touch =====
+const TOUCH_BAR = 'minipad_touch_bar';
+let _touchBarOn = false;
+
+/** Un titolo di un livello più piccolo a ogni tocco: #, ##, ... poi di nuovo testo normale. */
+function touchHeading() {
+    if (!easyMDE) return;
+    const cm = easyMDE.codemirror;
+    const level = cm.getLine(cm.getCursor().line).match(/^#*/)[0].length;
+    applyHeading(level >= 6 ? 0 : level + 1);
+}
+
+/** La riga del cursore diventa una casella, ovunque sia il cursore; se lo è già, resta com'è. */
+function touchTask() {
+    if (!easyMDE) return;
+    const cm = easyMDE.codemirror;
+    const { line } = cm.getCursor();
+    const m = cm.getLine(line).match(/^(\s*)((?:[-*+]|\d+[.)])\s+)?(\[[ xX]\]\s)?/);
+    if (!m[3]) {
+        const from = m[1].length;
+        cm.replaceRange((m[2] || '- ') + '[ ] ', { line, ch: from }, { line, ch: from + (m[2] || '').length });
+    }
+    cm.focus();
+}
+
+/** Appoggiata sopra la tastiera, e solo mentre si scrive. */
+function placeTouchBar() {
+    const bar = document.getElementById('touch-bar');
+    bar.hidden = !(_touchBarOn && easyMDE && easyMDE.codemirror.hasFocus());
+    const view = window.visualViewport;
+    if (view) bar.style.bottom = Math.max(0, window.innerHeight - view.height - view.offsetTop) + 'px';
+}
+
+function toggleTouchBar(on = !_touchBarOn) {
+    _touchBarOn = on;
+    try { localStorage.setItem(TOUCH_BAR, on ? '1' : ''); } catch (e) { }
+    document.getElementById('touch-bar-item').textContent = on ? tr('Nascondi la barra touch') : tr('Mostra la barra touch');
+    easyMDE.codemirror.setOption('cursorScrollMargin', on ? 48 : 0); // la riga che scrivi non finisce sotto la barra
+    placeTouchBar();
+}
+
+function initTouchBar() {
+    const bar = document.getElementById('touch-bar');
+    // Toccare un pulsante non deve togliere il cursore dal testo e chiudere la tastiera
+    ['pointerdown', 'mousedown', 'touchend'].forEach(type => bar.addEventListener(type, (e) => {
+        e.preventDefault();
+        if (type === 'touchend' && e.target.closest('button')) e.target.closest('button').click();
+    }));
+    easyMDE.codemirror.on('focus', placeTouchBar);
+    easyMDE.codemirror.on('blur', () => setTimeout(placeTouchBar, 100));
+    if (window.visualViewport) ['resize', 'scroll'].forEach(type => window.visualViewport.addEventListener(type, placeTouchBar));
+    let saved = '';
+    try { saved = localStorage.getItem(TOUCH_BAR); } catch (e) { }
+    if (saved && window.matchMedia && matchMedia('(hover: none)').matches) toggleTouchBar(true);
 }
 
 // ===== Sidebar Toggle =====

@@ -125,6 +125,13 @@
       <path d="M2 3h12M2 7h8M2 11h10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
       <circle cx="13" cy="7" r="1" fill="currentColor"/>
     </symbol>
+    <symbol id="i-map" viewBox="0 0 16 16">
+      <path d="M5.5 8H8M8 3.5V12.5M8 3.5h2M8 8h2M8 12.5h2" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <rect x="1" y="6" width="4.5" height="4" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <rect x="10" y="2" width="5" height="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <rect x="10" y="6.5" width="5" height="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <rect x="10" y="11" width="5" height="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    </symbol>
     <symbol id="i-menu" viewBox="0 0 16 16">
       <path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
     </symbol>
@@ -415,6 +422,7 @@
             <!-- Gruppo 10: meta (cerca, indice, indicatore) -->
             <button class="mp-btn" id="btn-find" title="Cerca (Ctrl+F)" onclick="toggleFindBar()"><svg class="mp-i"><use href="#i-search"/></svg></button>
             <button class="mp-btn" id="btn-toc" title="Genera indice" onclick="generateTOC()"><svg class="mp-i"><use href="#i-toc"/></svg></button>
+            <button class="mp-btn" id="btn-map" title="Mappa della nota" onclick="MiniPadMap.open()"><svg class="mp-i"><use href="#i-map"/></svg></button>
             <button class="mp-btn" id="btn-chat-panel" title="Indice Conversazione (Pannello)" onclick="toggleChatIndexPanel()"><svg class="mp-i"><use href="#i-chat-index"/></svg></button>
             <span id="save-indicator" class="mp-save-toast">Salvato</span>
 
@@ -439,6 +447,9 @@
             <div class="dropdown-item" data-i18n="export_txt" onclick="exportTXT(); closeAllMenus();">Esporta .txt</div>
             <div class="dropdown-item" data-i18n="export_tex" onclick="exportTeX(); closeAllMenus();">Esporta .tex (LaTeX)</div>
             <div class="dropdown-divider"></div>
+            <div class="dropdown-item mp-files-only" hidden onclick="MiniPadFiles.open(); closeAllMenus();">Apri file .md dal computer…</div>
+            <div class="dropdown-item mp-files-only" hidden onclick="MiniPadFiles.saveAs(); closeAllMenus();">Salva in un file .md…</div>
+            <div class="dropdown-item" id="file-unlink" hidden onclick="MiniPadFiles.unlink(); closeAllMenus();"></div>
             <div class="dropdown-item" data-i18n="open" onclick="document.getElementById('import-file').click(); closeAllMenus();">Apri/Importa File</div>
             <div class="dropdown-divider"></div>
             <div class="dropdown-item" data-i18n="backup_json" onclick="exportBackup(); closeAllMenus();">Backup JSON</div>
@@ -451,6 +462,7 @@
             <div class="dropdown-item" data-i18n="index_chat" onclick="openChatIndexerModal(); closeAllMenus();">Indicizza Conversazione AI…</div>
             <div class="dropdown-item" data-i18n="chat_panel" onclick="toggleChatIndexPanel(); closeAllMenus();">Indice Conversazione (Pannello)</div>
             <div class="dropdown-divider"></div>
+            <div class="dropdown-item mp-touch-only" id="touch-bar-item" onclick="toggleTouchBar(); closeAllMenus();">Mostra la barra touch</div>
             <div class="dropdown-item" data-i18n="btn_guida" onclick="openHelp(); closeAllMenus();">Informazioni / Guida</div>
             <div class="dropdown-divider" id="install-divider" style="display:none;"></div>
             <div class="dropdown-item" id="install-btn" style="display:none;" onclick="installPWA(); closeAllMenus();">Installa minipad</div>
@@ -510,6 +522,7 @@
             <span id="find-count" aria-live="polite"></span>
             <label id="replace-label" for="replace-input">Sostituisci:</label>
             <input type="text" id="replace-input" class="mp-field" placeholder="Sostituisci con...">
+            <button id="replace-one-btn" class="mp-modal-btn" onclick="replaceOne()">Sostituisci</button>
             <button id="replace-btn" class="mp-modal-btn" onclick="findAndReplace()">Sostituisci tutto</button>
             <button class="mp-modal-close" title="Chiudi" onclick="closeFindBar()"><svg class="mp-i"><use href="#i-close"/></svg></button>
         </div>
@@ -584,6 +597,15 @@
                     </svg>
                 </div>
 
+                <!-- Barra rapida per gli schermi touch: facoltativa, si vede solo mentre si scrive -->
+                <div id="touch-bar" role="toolbar" aria-label="Barra touch" hidden>
+                    <button type="button" aria-label="Titolo" onclick="touchHeading()">#</button>
+                    <button type="button" aria-label="Corsivo" onclick="insertMarkdown('*', '*')">*</button>
+                    <button type="button" aria-label="Formula" onclick="insertMarkdown('$', '$')">$</button>
+                    <button type="button" aria-label="Codice nella riga" onclick="insertMarkdown('`', '`')">`</button>
+                    <button type="button" aria-label="Casella vuota" onclick="touchTask()">- [ ]</button>
+                </div>
+
                 <!-- Status Bar -->
                 <div id="statusbar">
                     <span id="status-left">Pronto</span>
@@ -647,7 +669,11 @@
                         tabelle ridimensionabili.</li>
                     <li><strong>Elenchi e caselle</strong>: Invio continua l'elenco. Scrivi <code>- [ ] voce</code>
                         per una casella: si spunta con un clic nell'anteprima.</li>
-                    <li><strong>Fissare e duplicare</strong>: fai clic destro su una nota nella barra delle schede.</li>
+                    <li><strong>Fissare e duplicare</strong>: fai clic destro su una nota nella barra delle schede, o
+                        tocca il pulsante accanto al nome sugli schermi touch. Una nota fissata si elimina solo da lì.</li>
+                    <li><strong>Mappa della nota</strong>: disegna i titoli. Un clic su un punto porta lì nella nota.</li>
+                    <li><strong>Barra touch</strong>: su telefono e tablet si attiva dal menu File, e compare mentre
+                        scrivi.</li>
                     <li><strong>Schermo intero (Zen)</strong>: Nascondi l'interfaccia e concentrati solo sul testo.</li>
                     <li><strong>Formule dalle AI</strong>: Incolla testi generati da intelligenze artificiali
                         (come ChatGPT, Gemini, Claude). minipad riconosce e mostra in automatico le espressioni
@@ -667,7 +693,8 @@
                 </ul>
                 <h3>Scorciatoie da Tastiera</h3>
                 <ul>
-                    <li><code>Ctrl+S</code>: Salva il documento nel browser</li>
+                    <li><code>Ctrl+S</code>: Salva nel browser, e nel file <code>.md</code> se la nota ne ha uno (menu File, su
+                        Chrome ed Edge per computer)</li>
                     <li><code>Ctrl+B</code> / <code>Ctrl+I</code>: Grassetto / Corsivo</li>
                     <li><code>Ctrl+K</code>: Inserisci Link</li>
                     <li><code>Ctrl+F</code>: Cerca e Sostituisci all'interno dell'editor. <code>Invio</code> va al
@@ -695,7 +722,11 @@
                         tables.</li>
                     <li><strong>Lists and checkboxes</strong>: Enter continues the list. Write <code>- [ ] item</code>
                         for a checkbox, then tick it with a click in the preview.</li>
-                    <li><strong>Pin and duplicate</strong>: right-click a note in the tab bar.</li>
+                    <li><strong>Pin and duplicate</strong>: right-click a note in the tab bar, or tap the button next
+                        to its name on touch screens. A pinned note can only be deleted from there.</li>
+                    <li><strong>Note map</strong>: draws the headings. Click an item to go to it in the note.</li>
+                    <li><strong>Touch bar</strong>: on phones and tablets, turn it on from the File menu. It appears
+                        while you write.</li>
                     <li><strong>Full screen (Zen)</strong>: Hide the UI instantly and immerse yourself in writing.</li>
                     <li><strong>Formulas from AI tools</strong>: Seamlessly paste answers from AI tools (like
                         ChatGPT, Gemini, Claude). minipad automatically intercepts and renders math notation using
@@ -716,7 +747,8 @@
                 </ul>
                 <h3>Keyboard Shortcuts</h3>
                 <ul>
-                    <li><code>Ctrl+S</code>: Save the document in the browser</li>
+                    <li><code>Ctrl+S</code>: Save in the browser, and to the <code>.md</code> file if the note has one (File
+                        menu, on Chrome and Edge for desktop)</li>
                     <li><code>Ctrl+B</code> / <code>Ctrl+I</code>: Bold / Italic</li>
                     <li><code>Ctrl+K</code>: Insert link</li>
                     <li><code>Ctrl+F</code>: Find and replace in the editor. <code>Enter</code> goes to the next
@@ -883,6 +915,43 @@
         </div>
     </div>
 
+    <!-- ===== MAPPA DELLA NOTA ===== -->
+    <div class="mp-modal-overlay" id="map-modal-overlay" onclick="if(event.target===this)MiniPadMap.close()">
+        <div class="mp-modal mp-modal-map" role="dialog" aria-modal="true" aria-labelledby="map-title">
+            <div class="mp-modal-header">
+                <h2 id="map-title">Mappa della nota</h2>
+                <button class="mp-modal-close" title="Chiudi" onclick="MiniPadMap.close()"><svg class="mp-i"><use href="#i-close"/></svg></button>
+            </div>
+            <div class="mp-map-controls">
+                <label for="map-shape">Forma:</label>
+                <select id="map-shape" class="mp-field" onchange="MiniPadMap.changed()">
+                    <option value="mindmap">Mentale</option>
+                    <option value="TD">Dall'alto in basso</option>
+                    <option value="LR">Da sinistra a destra</option>
+                </select>
+                <label for="map-depth">Titoli:</label>
+                <select id="map-depth" class="mp-field" onchange="MiniPadMap.changed()">
+                    <option value="6">Tutti</option>
+                    <option value="3">H1-H3</option>
+                    <option value="2">H1-H2</option>
+                </select>
+                <label class="mp-print-check"><input type="checkbox" id="map-lists" onchange="MiniPadMap.changed()"> <span>Anche gli elenchi</span></label>
+                <span class="mp-map-zoom">
+                    <button class="mp-modal-btn" type="button" title="Rimpicciolisci" data-needs-map onclick="MiniPadMap.zoom(0.8)">&minus;</button>
+                    <button class="mp-modal-btn" type="button" title="Ingrandisci" data-needs-map onclick="MiniPadMap.zoom(1.25)">+</button>
+                    <button class="mp-modal-btn" type="button" data-needs-map onclick="MiniPadMap.zoom()">Adatta</button>
+                </span>
+            </div>
+            <div class="mp-map-drawing" id="map-drawing"></div>
+            <div class="mp-modal-footer">
+                <span id="map-info"></span>
+                <button class="mp-modal-btn" type="button" data-needs-map onclick="MiniPadMap.copyCode()">Copia codice</button>
+                <button class="mp-modal-btn" type="button" data-needs-map onclick="MiniPadMap.downloadSvg()">Scarica SVG</button>
+                <button class="mp-modal-btn is-primary" type="button" data-needs-map onclick="MiniPadMap.insertCode()">Inserisci nella nota</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ===== MODALE INDICIZZA CONVERSAZIONE CHAT ===== -->
     <div class="mp-modal-overlay" id="chat-indexer-modal-overlay" onclick="if(event.target===this)closeChatIndexerModal()">
         <div class="mp-modal mp-modal-chat-indexer" role="dialog" aria-modal="true" aria-labelledby="chat-indexer-title">
@@ -960,6 +1029,8 @@
     <script src="js/data.js?v=1.6.1.6"></script>
     <script src="js/editor.js?v=1.6.1.6"></script>
     <script src="js/ui.js?v=1.6.1.6"></script>
+    <script src="js/note-map.js?v=1.6.1.6"></script>
+    <script src="js/local-files.js?v=1.6.1.6"></script>
     <script src="js/main.js?v=1.6.1.6"></script>
     <script src="js/diagram-builder.js?v=1.6.1.6"></script>
     <script src="js/chat-indexer.js?v=1.6.1.6"></script>

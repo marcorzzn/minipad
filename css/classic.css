@@ -924,3 +924,31 @@ html[lang="en"] .page-break::after { content: 'Page break (print)'; }
 
 /* Caselle dell'anteprima: si spuntano con un clic */
 #preview-content input.mp-task { width: 15px; height: 15px; vertical-align: -2px; cursor: pointer; }
+
+/* Mappa della nota */
+.mp-modal.mp-modal-map { max-width: 1200px; height: 90vh; }
+.mp-map-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px var(--mp-space-md); border-bottom: 1px solid var(--mp-border-soft); }
+.mp-map-controls .mp-field { width: auto; }
+.mp-map-zoom { display: inline-flex; gap: 4px; margin-left: auto; }
+.mp-map-drawing { flex: 1; min-height: 0; padding: 12px; overflow: auto; }
+.mp-map-drawing > svg { display: block; margin: 0 auto; }
+.mp-map-node { cursor: pointer; }
+.mp-map-node:hover, .mp-map-node:focus { filter: brightness(0.92); outline: none; }
+.mp-map-node:focus-visible { outline: 2px solid var(--mp-accent); }
+#map-info { flex: 1; min-width: 180px; color: var(--mp-text-muted); font-size: var(--mp-font-sm); }
+.mp-modal-map .mp-modal-footer { flex-wrap: wrap; align-items: center; }
+
+/* Menù della nota sugli schermi senza mouse */
+.sidebar-item-menu { display: none; align-items: center; justify-content: center; width: 32px; height: 32px; margin-left: 4px; border: 0; background: none; color: inherit; }
+@media (hover: none) { .sidebar-item-menu { display: inline-flex; } }
+
+/* Barra rapida per gli schermi touch */
+#touch-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8000; display: flex; background: var(--mp-bg-bar); border-top: 1px solid var(--mp-border-soft); }
+#touch-bar[hidden] { display: none; }
+#touch-bar button { flex: 1; height: 40px; border: 0; border-right: 1px solid var(--mp-border-soft); border-radius: 0; background: none; color: var(--mp-text); font: 16px var(--mp-font-mono); }
+#touch-bar button:last-child { border-right: 0; }
+#touch-bar button:active { background: var(--mp-bg-hover); }
+.mp-touch-only { display: none; }
+@media (hover: none) { .mp-touch-only { display: block; } }
+.dropdown-item[hidden] { display: none; }
+@media print { #touch-bar { display: none; } }
